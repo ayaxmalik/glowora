@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: gloworo-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm --prefix backend install --omit=dev
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SUPABASE_URL
+        value: https://wgmlgnndmjegpysxzjlp.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
