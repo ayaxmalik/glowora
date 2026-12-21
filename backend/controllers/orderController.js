@@ -113,29 +113,46 @@ exports.create = asyncHandler(async (req, res) => {
  * POST /api/orders/track  (public)
  * Body: { order_number, phone }
  */
-exports.track = asyncHandler(async (req, res) => {
-  const { order_number, phone } = req.body;
-  requireFields(req.body, ['order_number', 'phone']);
+function normalizePhoneForMatch(value) {
+  let digits = String(value || '').replace(/\\D/g, '');
+  // Treat common Pakistani international formats as equivalent to local 03xx numbers.
+  if (digits.startsWith('0092')) digits = '0' + digits.slice(4);
+  else if (digits.startsWith('92') && digits.length === 12) digits = '0' + digits.slice(2);
+  return digits;
+}
 
+exports.track = asyncHandler(async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { order_number, phone } = body;
+  requireFields(body, ['order_number', 'phone']);
+
+  const normalizedOrderNumber = String(order_number).trim().toUpperCase();
+  const suppliedPhone = normalizePhoneForMatch(phone);
+  if (!suppliedPhone) return res.status(404).json({ error: 'Order not found' });
+
+  // Look up by the unique order number, then compare normalized phone values.
+  // This accepts spaces, dashes, brackets and +92/03xx formatting differences.
   const { data: order, error } = await supabaseAdmin.from('orders')
-    .select('order_number, customer_name, order_status, payment_method, payment_status, total_pkr, total_usd, total_sar, created_at, order_items(product_name, price, currency, quantity)')
-    .eq('order_number', String(order_number).trim())
-    .eq('phone', String(phone).trim())
+    .select('order_number, customer_name, phone, order_status, payment_method, payment_status, total_pkr, total_usd, total_sar, created_at, order_items(product_name, price, currency, quantity)')
+    .eq('order_number', normalizedOrderNumber)
     .maybeSingle();
 
   if (error) { const e = new Error(error.message); e.status = 500; throw e; }
-  if (!order) return res.status(404).json({ error: 'Order not found' });
+  if (!order || normalizePhoneForMatch(order.phone) !== suppliedPhone) {
+    return res.status(404).json({ error: 'Order not found. Check the order number and phone number.' });
+  }
 
   // Return only the fields required by the tracking page; never expose address,
   // phone, delivery instructions, tracking tokens, or payment-proof metadata.
-  res.json(order);
+  const { phone: privatePhone, ...publicOrder } = order;
+  res.json(publicOrder);
 });
 
 /** GET /api/orders  (admin) */
 exports.adminList = asyncHandler(async (req, res) => {
   const { status, payment_status, limit } = req.query;
   let q = supabaseAdmin.from('orders')
-    .select('order_number, customer_name, order_status, payment_method, payment_status, total_pkr, total_usd, total_sar, created_at, order_items(product_name, price, currency, quantity)')
+    .select('order_number, customer_name, phone, order_status, payment_method, payment_status, total_pkr, total_usd, total_sar, created_at, order_items(product_name, price, currency, quantity)')
     .order('created_at', { ascending: false });
   if (status) q = q.eq('order_status', status);
   if (payment_status) q = q.eq('payment_status', payment_status);
