@@ -74,8 +74,16 @@ async function injectWhatsAppButton() {
 
 /* ---------- Meta + TikTok pixels ---------- */
 async function loadTrackingPixels() {
+  let s = {};
   try {
-    const s = await apiFetch('/api/settings');
+    s = await apiFetch('/api/settings');
+  } catch (e) {
+    // Keep Meta Pixel working even if the public settings API is temporarily unavailable.
+    console.warn('Tracking settings unavailable; using the configured Meta Pixel fallback:', e.message);
+    s = { meta_pixel_enabled: true, meta_pixel_id: '1217787104262686' };
+  }
+
+  try {
     // Meta
     if (s.meta_pixel_enabled && s.meta_pixel_id) {
       /* eslint-disable */
