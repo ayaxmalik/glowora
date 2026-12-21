@@ -22,6 +22,7 @@ const adminDirectory = path.resolve(__dirname, "../admin");
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   process.env.ADMIN_URL,
+  "https://gloworo-frontend-production.up.railway.app",
   "http://localhost:5500",
   "http://localhost:5501",
   "http://127.0.0.1:5500",
