@@ -135,7 +135,7 @@ exports.track = asyncHandler(async (req, res) => {
 exports.adminList = asyncHandler(async (req, res) => {
   const { status, payment_status, limit } = req.query;
   let q = supabaseAdmin.from('orders')
-    .select('*, order_items(product_name, price, currency, quantity)')
+    .select('order_number, customer_name, order_status, payment_method, payment_status, total_pkr, total_usd, total_sar, created_at, order_items(product_name, price, currency, quantity)')
     .order('created_at', { ascending: false });
   if (status) q = q.eq('order_status', status);
   if (payment_status) q = q.eq('payment_status', payment_status);
@@ -177,7 +177,43 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   const { data, error } = await supabaseAdmin.from('orders')
     .update(patch).eq('id', req.params.id).select().single();
   if (error) { const e = new Error(error.message); e.status = 400; throw e; }
-  res.json(data);
+
+  // Delete private payment receipt files when an order is shipped.
+  // Keep the proof row and transaction ID for the order's audit history.
+  let receiptsDeleted = 0;
+  let receiptCleanupWarning = null;
+  if (order_status === 'shipped') {
+    const { data: proofs, error: proofReadError } = await supabaseAdmin
+      .from('payment_proofs').select('id, receipt_url').eq('order_id', req.params.id);
+
+    if (proofReadError) {
+      receiptCleanupWarning = 'Order shipped, but receipt records could not be checked for cleanup.';
+      console.error('Receipt cleanup lookup failed:', proofReadError.message);
+    } else {
+      const activeProofs = (proofs || []).filter(proof => proof.receipt_url);
+      const paths = activeProofs.map(proof => proof.receipt_url);
+      if (paths.length) {
+        const { error: storageError } = await supabaseAdmin.storage
+          .from('payment-proofs').remove(paths);
+        if (storageError) {
+          receiptCleanupWarning = 'Order shipped, but receipt files could not be deleted. Please retry cleanup.';
+          console.error('Receipt storage cleanup failed:', storageError.message);
+        } else {
+          // Empty string works with both older NOT NULL columns and current nullable schemas.
+          const { error: recordError } = await supabaseAdmin.from('payment_proofs')
+            .update({ receipt_url: '' }).in('id', activeProofs.map(proof => proof.id));
+          if (recordError) {
+            receiptCleanupWarning = 'Receipt files were deleted, but receipt records could not be updated.';
+            console.error('Receipt record cleanup failed:', recordError.message);
+          } else {
+            receiptsDeleted = paths.length;
+          }
+        }
+      }
+    }
+  }
+
+  res.json({ ...data, receipts_deleted: receiptsDeleted, receipt_cleanup_warning: receiptCleanupWarning });
 });
 
 /** GET /api/orders/stats/overview  (admin) */
