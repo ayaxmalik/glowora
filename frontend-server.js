@@ -14,7 +14,7 @@ app.get('/config.js', (_req, res) => {
 });
 
 app.use((req, res, next) => {
-  if (req.method !== 'GET' || !(/\\.html?$/.test(req.path) || req.path === '/' || req.path === '/admin' || req.path === '/admin/')) return next();
+  if (req.method !== 'GET' || !(req.path.endsWith('.html') || req.path === '/' || req.path === '/admin' || req.path === '/admin/')) return next();
 
   const isAdmin = req.path === '/admin' || req.path.startsWith('/admin/');
   const base = isAdmin ? ADMIN_DIR : FRONTEND_DIR;
@@ -22,7 +22,7 @@ app.use((req, res, next) => {
   if (!relative || relative === '/') relative = '/index.html';
   const file = path.resolve(base, '.' + relative);
 
-  if (!file.startsWith(base + path.sep) && file !== path.join(base, 'index.html')) return res.sendStatus(403);
+  if (!file.startsWith(base + path.sep)) return res.sendStatus(403);
   fs.readFile(file, 'utf8', (err, html) => {
     if (err) return next();
     const configScript = '<script src="/config.js"></script>';
