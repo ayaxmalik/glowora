@@ -1,25 +1,31 @@
-const { supabaseAdmin } = require('../config/supabase');
+const { supabaseAnon, supabaseAdmin } = require('../config/supabase');
 const { asyncHandler } = require('../middleware/errorMiddleware');
 const { requireFields } = require('../utils/validation');
 
 /**
  * POST /api/auth/login
  * Body: { email, password }
- * Uses Supabase Auth on the server, returns access token + refresh token.
+ * User sign-in must use the public/anon key. The server-only secret key
+ * is used only for the subsequent admin profile lookup.
  */
 exports.login = asyncHandler(async (req, res) => {
   requireFields(req.body, ['email', 'password']);
   const { email, password } = req.body;
 
-  const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabaseAnon.auth.signInWithPassword({ email, password });
   if (error) return res.status(401).json({ error: 'Invalid credentials' });
 
-  // Verify the user is an admin
-  const { data: profile } = await supabaseAdmin
+  // Verify the authenticated user has an admin profile.
+  const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
     .select('id, email, role')
     .eq('id', data.user.id)
     .maybeSingle();
+
+  if (profileError) {
+    console.error('Admin profile lookup failed:', profileError.message);
+    return res.status(500).json({ error: 'Unable to verify admin access' });
+  }
 
   if (!profile || profile.role !== 'admin') {
     return res.status(403).json({ error: 'Admin access required' });
