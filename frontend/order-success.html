@@ -15,6 +15,9 @@
     .order-box { background: var(--pink-50); border-radius: var(--radius); padding: 24px; margin-top: 28px; text-align: left; }
     .order-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.92rem; }
     .order-row strong { color: var(--ink); }
+    .tracking-reminder { margin-top:18px; padding:16px; background:var(--cream); border:1px solid var(--pink-200); border-radius:var(--radius); text-align:center; }
+    .tracking-number { font-size:1.15rem; font-weight:700; color:var(--pink-600); overflow-wrap:anywhere; }
+    .copy-tracking { margin-top:10px; padding:9px 16px; border:1px solid var(--pink-300); border-radius:8px; background:white; color:var(--ink); cursor:pointer; font:inherit; }
   </style>
 </head>
 <body>
@@ -33,6 +36,12 @@
       <p style="margin-top:14px;">We've received your order and will begin processing it shortly.</p>
 
       <div class="order-box" id="orderBox"></div>
+      <div class="tracking-reminder" id="trackingReminder" hidden>
+        <strong>Important: Save your tracking number</strong>
+        <p style="margin:7px 0;">Please keep this number safe. You will need it with your checkout phone number to track your order later.</p>
+        <div class="tracking-number" id="trackingNumber"></div>
+        <button class="copy-tracking" id="copyTrackingBtn" type="button">Copy tracking number</button>
+      </div>
       <p id="receiptStatus" role="status" aria-live="polite"></p>
 
       <div style="display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap;">
@@ -69,6 +78,19 @@
     }
     if (o) {
       const paymentLabel = o.payment_method === 'cod' ? 'Cash on Delivery' : 'Bank Transfer';
+      if (o.order_number) {
+        document.getElementById('trackingReminder').hidden = false;
+        document.getElementById('trackingNumber').textContent = o.order_number;
+        document.getElementById('copyTrackingBtn').addEventListener('click', async () => {
+          const button = document.getElementById('copyTrackingBtn');
+          try {
+            await navigator.clipboard.writeText(o.order_number);
+            button.textContent = 'Copied!';
+          } catch {
+            button.textContent = 'Please select and copy the number above';
+          }
+        });
+      }
       const payStatus = String(o.payment_status || '').replace(/_/g,' ');
       let totals = '';
       if (Number(o.total_pkr) > 0) totals += `<div class="order-row"><span>Total (PKR)</span><strong>${formatPrice(o.total_pkr,'PKR')}</strong></div>`;
