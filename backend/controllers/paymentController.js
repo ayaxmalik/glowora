@@ -66,6 +66,9 @@ exports.signedUrl = asyncHandler(async (req, res) => {
     .from('payment_proofs').select('*').eq('id', req.params.proofId).maybeSingle();
   if (error) { const e = new Error(error.message); e.status = 500; throw e; }
   if (!proof) return res.status(404).json({ error: 'Proof not found' });
+  if (!proof.receipt_url) {
+    return res.status(410).json({ error: 'Receipt was automatically deleted after the order was shipped' });
+  }
 
   const { data: signed, error: sErr } = await supabaseAdmin.storage
     .from('payment-proofs')
