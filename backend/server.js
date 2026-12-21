@@ -15,6 +15,8 @@ const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const { isConfigured, missingEnvVars } = require("./config/supabase");
 
 const app = express();
+// Railway runs Express behind a trusted reverse proxy.
+app.set("trust proxy", 1);
 const frontendDirectory = path.resolve(__dirname, "../frontend");
 const adminDirectory = path.resolve(__dirname, "../admin");
 
