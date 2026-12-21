@@ -1,0 +1,11 @@
+{
+  "name": "glow-bloom-frontend-host",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node frontend-server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
