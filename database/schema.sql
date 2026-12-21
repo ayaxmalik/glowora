@@ -123,6 +123,7 @@ create table if not exists public.order_items (
 );
 
 create index if not exists idx_order_items_order on public.order_items(order_id);
+create index if not exists idx_order_items_product_id on public.order_items(product_id);
 
 -- ============================================================
 -- 7. PAYMENT_PROOFS
@@ -138,6 +139,7 @@ create table if not exists public.payment_proofs (
 );
 
 create index if not exists idx_payment_proofs_order on public.payment_proofs(order_id);
+create index if not exists idx_payment_proofs_verified_by on public.payment_proofs(verified_by);
 
 -- ============================================================
 -- 8. STORE_SETTINGS (singleton row)
@@ -225,7 +227,7 @@ create or replace function public.create_order_with_items(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_req record;
