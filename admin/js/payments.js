@@ -49,7 +49,7 @@ async function openOrderDetail(id) {
           ${new Date(p.uploaded_at).toLocaleString()}
           ${p.transaction_id ? '<br/>Txn: ' + esc(p.transaction_id) : ''}
         </div>
-        <button class="btn btn-pink btn-sm" onclick="viewProof('${esc(p.id)}')">View Receipt</button>
+        ${p.receipt_url ? `<button class="btn btn-pink btn-sm" onclick="viewProof('${esc(p.id)}')">View Receipt</button>` : '<span style="color:var(--ink-soft);font-size:0.8rem;">Receipt deleted after shipping</span>'}
       </div>`).join('');
 
     const modal = document.createElement('div');

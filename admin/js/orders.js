@@ -64,7 +64,7 @@ async function openOrder(id) {
     const proofs = (o.payment_proofs || []).map(p => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:0.85rem;">
         <span>Uploaded ${new Date(p.uploaded_at).toLocaleString()}${p.transaction_id ? ' · Txn: ' + esc(p.transaction_id) : ''}</span>
-        <button class="btn btn-outline btn-sm" onclick="viewProof('${esc(p.id)}')">View Receipt</button>
+        ${p.receipt_url ? `<button class="btn btn-outline btn-sm" onclick="viewProof('${esc(p.id)}')">View Receipt</button>` : '<span style="color:var(--ink-soft);font-size:0.8rem;">Receipt deleted after shipping</span>'}
       </div>`).join('');
 
     const totals = `
@@ -132,11 +132,13 @@ async function updateStatus(id) {
   const order_status = document.getElementById('newOrderStatus').value;
   const payment_status = document.getElementById('newPaymentStatus').value;
   try {
-    await adminFetch('/api/orders/' + id + '/status', {
+    const result = await adminFetch('/api/orders/' + id + '/status', {
       method: 'PUT',
       body: JSON.stringify({ order_status, payment_status })
     });
-    toast('Order updated');
+    if (result.receipts_deleted) toast('Order shipped. ' + result.receipts_deleted + ' payment receipt(s) deleted to free storage.');
+    else if (result.receipt_cleanup_warning) toast(result.receipt_cleanup_warning, 'error');
+    else toast('Order updated');
     closeOrderModal();
     loadOrders();
   } catch (e) { toast(e.message, 'error'); }
