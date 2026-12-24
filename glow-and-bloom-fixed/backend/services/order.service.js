@@ -1,3 +1,4 @@
+const crypto=require('crypto');
 const {supabase,hasSupabase}=require('../config/supabase'); const store=require('./store'); const {generateOrderNumber}=require('../utils/orderNumber'); const productService=require('./product.service'); const whatsapp=require('./whatsapp.service');
 const STATUSES=['pending','confirmed','processing','shipped','delivered','cancelled'];
 const toLegacyStatus=s=>({Pending:'pending','Awaiting Payment Verification':'pending',Confirmed:'confirmed',Processing:'processing',Shipped:'shipped',Delivered:'delivered',Cancelled:'cancelled'}[s]||String(s||'pending').toLowerCase());
@@ -11,7 +12,9 @@ async function createOrder(payload){
  if(!hasSupabase){const o={id:'ord_'+Date.now(),order_number:orderNumber,customer_name:customer.full_name,customer_phone:customer.phone,status:'pending',total_amount:total,currency_code:currency,items:priced,created_at:new Date().toISOString()};store.orders.push(o);return o;}
  const totals={subtotal_pkr:0,subtotal_usd:0,subtotal_sar:0,delivery_pkr:0,delivery_usd:0,delivery_sar:0,total_pkr:0,total_usd:0,total_sar:0};
  const k=currency.toLowerCase();totals[`subtotal_${k}`]=subtotal;totals[`delivery_${k}`]=ship;totals[`total_${k}`]=total;
- const {data:ord,error}=await supabase.from('orders').insert({order_number:orderNumber,customer_name:String(customer.full_name||'').trim(),phone:String(customer.phone||'').trim(),area:String(customer.country||''),city:String(customer.city||''),address:String(customer.address||''),instructions:customer.notes||null,...totals,payment_method:method,payment_status:method==='bank_transfer'?'pending_verification':'unpaid',order_status:'pending'}).select().single();if(error)throw error;
+ // tracking_token is NOT NULL in the live orders table and has no database default.
+ const trackingToken=crypto.randomUUID();
+ const {data:ord,error}=await supabase.from('orders').insert({order_number:orderNumber,tracking_token:trackingToken,purchase_tracked:false,customer_name:String(customer.full_name||'').trim(),phone:String(customer.phone||'').trim(),area:String(customer.country||''),city:String(customer.city||''),address:String(customer.address||''),instructions:customer.notes||null,...totals,payment_method:method,payment_status:method==='bank_transfer'?'pending_verification':'unpaid',order_status:'pending'}).select().single();if(error)throw error;
  const {error:itemErr}=await supabase.from('order_items').insert(priced.map(i=>({order_id:ord.id,product_id:i.product_id,product_name:i.product_name,price:i.price,currency:i.currency,quantity:i.quantity})));if(itemErr)throw itemErr;
  if(payment_proof_path){const {error:proofErr}=await supabase.from('payment_proofs').insert({order_id:ord.id,receipt_url:payment_proof_path});if(proofErr)throw proofErr;}
  for(const i of priced){const prod=await productService.getById(i.product_id,market);if(prod)await supabase.from('products').update({stock:Math.max(0,prod.stock-i.quantity)}).eq('id',i.product_id);}
