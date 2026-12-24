@@ -5,6 +5,19 @@ const adminCtrl = require('../controllers/admin.controller');
 const productCtrl = require('../controllers/adminProduct.controller');
 const categoryCtrl = require('../controllers/adminCategory.controller');
 const orderCtrl = require('../controllers/adminOrder.controller');
+const multer = require('multer');
+const env = require('../config/env');
+const productImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: env.MAX_UPLOAD_MB * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+    if (allowed.includes(file.mimetype)) return cb(null, true);
+    const error = new Error('Sirf JPG, PNG, WEBP, GIF ya AVIF images upload karein.');
+    error.status = 400;
+    cb(error);
+  },
+});
 
 // Everything below requires admin
 router.use(requireAdmin);
@@ -28,6 +41,10 @@ router.get('/orders/:orderNumber/proof', orderCtrl.getProofSignedUrl);
 
 // --- Products ---
 router.get('/products', productCtrl.list);
+router.post('/products/upload-image', (req, res, next) => productImageUpload.single('image')(req, res, (err) => {
+  if (err) { if (err.code === 'LIMIT_FILE_SIZE') err.status = 413; return next(err); }
+  next();
+}), productCtrl.uploadImage);
 router.post('/products', productCtrl.create);
 router.put('/products/:id', productCtrl.update);
 router.delete('/products/:id', productCtrl.remove);
