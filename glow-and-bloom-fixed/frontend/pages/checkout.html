@@ -99,7 +99,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
           market: Currency.getMarket(), payment_method: method, payment_proof_path: proofPath
         };
         const response = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-        const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || 'Could not place order');
+        const result = await response.json(); if (!response.ok || !result.success) { const detail = Array.isArray(result.details) ? result.details.map(x => `${x.field || 'field'}: ${x.message}`).join('\\n') : ''; throw new Error([result.error || 'Could not place order', detail].filter(Boolean).join('\\n')); }
         const orderNum = result.data.order_number;
         localStorage.setItem('gb_last_order', JSON.stringify({orderNumber:orderNum}));
         Cart.clear(); location.href = `success.html?order=${encodeURIComponent(orderNum)}`;
