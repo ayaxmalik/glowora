@@ -24,19 +24,43 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
       <input class="select" id="trackInput" placeholder="e.g. GB-123456" style="flex:1" required />
       <button class="btn btn-primary">Track</button>
     </form>
-    <div id="trackResult"></div>
+    <div id="trackResult" aria-live="polite"></div>
   </div>
-  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <a href="https://wa.me/923714333635" target="_blank" rel="noopener" class="whatsapp-float">💬</a>
   <script src="../js/currency.js"></script>
   <script>
     Currency.init();
-    document.getElementById('trackForm').addEventListener('submit', async e => {
-      e.preventDefault(); const num=document.getElementById('trackInput').value.trim(); const box=document.getElementById('trackResult');
-      box.innerHTML='<div class="summary">Checking order…</div>';
-      try { const r=await fetch(`/api/orders/${encodeURIComponent(num)}`); const j=await r.json(); if(!r.ok||!j.success) throw new Error(j.error||'Order not found');
-        const o=j.data; const status=String(o.status||o.order_status||'pending').replace(/_/g,' ');
-        box.innerHTML=`<div class="summary"><div class="summary-row"><span>Order</span><strong>#${o.order_number}</strong></div><div class="summary-row"><span>Status</span><strong>${status}</strong></div><div class="summary-row"><span>Payment</span><strong>${String(o.payment_method||'').toUpperCase()}</strong></div><div class="summary-row"><span>Total</span><strong>${o.currency_code||'PKR'} ${Number(o.total_amount||0).toLocaleString()}</strong></div><div class="summary-row"><span>Placed</span><span>${new Date(o.created_at).toLocaleString()}</span></div></div>`;
-      } catch(err){box.innerHTML=`<div class="summary"><p class="muted">${err.message||'No order found.'}</p></div>`;}
+    const trackForm = document.getElementById('trackForm');
+    const trackInput = document.getElementById('trackInput');
+    async function trackOrder(num) {
+      const box = document.getElementById('trackResult');
+      box.innerHTML = '<div class="summary">Checking order…</div>';
+      try {
+        const r = await fetch('/api/orders/' + encodeURIComponent(num));
+        const j = await r.json();
+        if (!r.ok || !j.success) throw new Error(j.error || 'Order not found');
+        const o = j.data;
+        const status = String(o.status || o.order_status || 'pending').replace(/_/g, ' ');
+        box.innerHTML = `<div class="summary"><div class="summary-row"><span>Order</span><strong>#${o.order_number}</strong></div><div class="summary-row"><span>Status</span><strong>${status}</strong></div><div class="summary-row"><span>Payment</span><strong>${String(o.payment_method || '').toUpperCase()}</strong></div><div class="summary-row"><span>Total</span><strong>${o.currency_code || 'PKR'} ${Number(o.total_amount || 0).toLocaleString()}</strong></div><div class="summary-row"><span>Placed</span><span>${new Date(o.created_at).toLocaleString()}</span></div></div>`;
+      } catch (err) {
+        const message = document.createElement('p');
+        message.className = 'muted';
+        message.textContent = err.message || 'No order found.';
+        const summary = document.createElement('div');
+        summary.className = 'summary';
+        summary.appendChild(message);
+        box.replaceChildren(summary);
+      }
+    }
+    trackForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const num = trackInput.value.trim();
+      if (num) trackOrder(num);
     });
+    const orderFromLink = new URLSearchParams(location.search).get('order');
+    if (orderFromLink) {
+      trackInput.value = orderFromLink;
+      trackOrder(orderFromLink);
+    }
   </script>
 </body></html>
