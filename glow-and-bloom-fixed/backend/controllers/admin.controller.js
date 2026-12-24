@@ -21,7 +21,7 @@ exports.getStoreSettings = asyncHandler(async (_req, res) => {
   }
   const { data, error } = await supabase.from('store_settings').select('*').eq('id', 1).maybeSingle();
   if (error) throw error;
-  res.json({ success: true, data: data ? {...data, whatsapp_number:data.whatsapp, maintenance_mode:!!data.maintenance_mode} : { store_name:'Glow & Bloom', whatsapp_number:'923714333635', maintenance_mode:!!payload.maintenance_mode } });
+  res.json({ success: true, data: data ? {...data, whatsapp_number:data.whatsapp, maintenance_mode:!!data.maintenance_mode} : { store_name:'Glow & Bloom', whatsapp_number:'923714333635', maintenance_mode:false } });
 });
 
 exports.updateStoreSettings = asyncHandler(async (req, res) => {
@@ -33,7 +33,7 @@ exports.updateStoreSettings = asyncHandler(async (req, res) => {
   const { error } = await supabase.from('store_settings').upsert(payload);
   if (error) throw error;
   await logAdminAction(req.admin.id, 'update_store_settings', 'store_settings', 1, {});
-  res.json({ success: true, data: { ...payload, whatsapp_number:payload.whatsapp, maintenance_mode:false } });
+  res.json({ success: true, data: { ...payload, whatsapp_number:payload.whatsapp, maintenance_mode:!!payload.maintenance_mode } });
 });
 
 /* ---------- Bank settings ---------- */
