@@ -18,11 +18,15 @@ const Cart = (() => {
   }
   function add(productId, qty = 1) {
     const p = PRODUCTS.find(x => x.id === productId);
-    if (!p || p.stock <= 0) return;
+    if (!p || p.stock <= 0) return false;
     const existing = items.find(i => i.id === productId);
     if (existing) existing.qty = Math.min(existing.qty + qty, p.stock);
-    else items.push({ id: productId, qty });
+    else items.push({ id: productId, qty: Math.min(qty, p.stock) });
     save();
+    // Storefront product cards live at the site root; detail pages live in /pages/.
+    const cartUrl = location.pathname.includes('/pages/') ? 'cart.html' : 'pages/cart.html';
+    location.assign(cartUrl);
+    return true;
   }
   function remove(productId) {
     items = items.filter(i => i.id !== productId); save();
