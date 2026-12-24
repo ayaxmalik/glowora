@@ -22,6 +22,8 @@ const normalizeOrderPayload = (req, _res, next) => {
   }
   if (payload.payment_method != null) payload.payment_method = String(payload.payment_method).trim().toLowerCase();
   if (payload.market != null) payload.market = String(payload.market).trim().toUpperCase();
+  // COD checkout sends payment_proof_path as null; treat null/blank as omitted.
+  if (payload.payment_proof_path == null || payload.payment_proof_path === '') delete payload.payment_proof_path;
   next();
 };
 
