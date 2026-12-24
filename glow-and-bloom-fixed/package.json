@@ -2,7 +2,7 @@
   "name": "glow-and-bloom-release",
   "version": "3.0.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": { "start": "node backend/server.js" },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
