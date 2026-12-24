@@ -20,7 +20,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Admin — Glow & Bloom</title>
-  <link rel="stylesheet" href="css/admin.css?v=20261224-4" />
+  <link rel="stylesheet" href="css/admin.css?v=20261224-5" />
 </head>
 <body>
   <div class="admin-layout">
@@ -40,10 +40,10 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
     <main class="main">
       <div class="topbar">
         <div style="display:flex;align-items:center;gap:12px">
-          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <button class="mobile-menu-btn" type="button" aria-label="Open admin menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleAdminMenu()">☰</button>
           <h2 id="viewTitle">Dashboard</h2>
         </div>
-        <div class="admin-chip"><span class="avatar">A</span><span id="adminEmail">Admin</span></div>
+        <div class="topbar-actions"><div class="admin-chip"><span class="avatar">A</span><span id="adminEmail">Admin</span></div><button type="button" class="btn btn-danger topbar-logout" onclick="logout()">🚪 Logout</button></div>
       </div>
 
       <!-- DASHBOARD -->
@@ -240,7 +240,8 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
     </div>
   </div>
 
-  <script src="js/auth.js?v=20261224-3"></script>
+  <button type="button" class="sidebar-backdrop" aria-label="Close admin menu" onclick="closeAdminMenu()"></button>
+  <script src="js/auth.js?v=20261224-4"></script>
   <script src="js/api.js?v=20261224-3"></script>
   <script src="js/ui.js?v=20261224-3"></script>
   <script src="js/dashboard.js?v=20261224-3"></script>
@@ -252,6 +253,8 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
   <script>
     document.getElementById('adminEmail').textContent = localStorage.getItem('gb_admin_email') || 'Admin';
     const VIEW_TITLES = { dashboard:'Dashboard', products:'Products', categories:'Categories', orders:'Orders', markets:'Markets & Currency', settings:'Settings' };
+    function toggleAdminMenu() { const sidebar=document.getElementById('sidebar'); const open=sidebar.classList.toggle('open'); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded',String(open)); }
+    function closeAdminMenu() { document.getElementById('sidebar').classList.remove('open'); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded','false'); }
     function showView(v) {
       document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
