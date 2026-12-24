@@ -20,7 +20,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Admin — Glow & Bloom</title>
-  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/admin.css?v=20261224-4" />
 </head>
 <body>
   <div class="admin-layout">
@@ -170,7 +170,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
       <div class="field"><label>Name *</label><input id="prodName"/></div>
       <div class="field"><label>SKU *</label><input id="prodSku"/></div>
       <div class="field"><label>Category</label><select id="prodCategory"></select></div>
-      <div class="field"><label>Image URL</label><input id="prodImage"/></div>
+      <div class="field"><label>Upload Product Image (JPG, PNG, WEBP, GIF, AVIF — max 5 MB)</label><input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"/><small class="muted">Computer se image select karein. Upload hone ke baad product ke saath save hogi.</small><div id="prodImagePreviewWrap" class="product-image-preview" hidden><img id="prodImagePreview" alt="Product image preview"/><span id="prodImagePreviewName" class="muted"></span></div></div><div class="field"><label>Or Image URL (optional)</label><input id="prodImage" type="url" placeholder="https://..."/></div>
       <div class="field"><label>Short Description</label><input id="prodShort"/></div>
       <div class="field"><label>Description</label><textarea id="prodDesc" rows="3"></textarea></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -244,7 +244,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
   <script src="js/api.js?v=20261224-3"></script>
   <script src="js/ui.js?v=20261224-3"></script>
   <script src="js/dashboard.js?v=20261224-3"></script>
-  <script src="js/products.js?v=20261224-3"></script>
+  <script src="js/products.js?v=20261224-4"></script>
   <script src="js/categories.js?v=20261224-3"></script>
   <script src="js/orders.js?v=20261224-3"></script>
   <script src="js/markets.js?v=20261224-3"></script>
