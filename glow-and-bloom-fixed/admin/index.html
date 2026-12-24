@@ -253,8 +253,8 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
   <script>
     document.getElementById('adminEmail').textContent = localStorage.getItem('gb_admin_email') || 'Admin';
     const VIEW_TITLES = { dashboard:'Dashboard', products:'Products', categories:'Categories', orders:'Orders', markets:'Markets & Currency', settings:'Settings' };
-    function toggleAdminMenu() { const sidebar=document.getElementById('sidebar'); const open=sidebar.classList.toggle('open'); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded',String(open)); }
-    function closeAdminMenu() { document.getElementById('sidebar').classList.remove('open'); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded','false'); }
+    function toggleAdminMenu() { const sidebar=document.getElementById('sidebar'); const open=sidebar.classList.toggle('open'); document.querySelector('.sidebar-backdrop').classList.toggle('open',open); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded',String(open)); }
+    function closeAdminMenu() { document.getElementById('sidebar').classList.remove('open'); document.querySelector('.sidebar-backdrop').classList.remove('open'); document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded','false'); }
     function showView(v) {
       document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
