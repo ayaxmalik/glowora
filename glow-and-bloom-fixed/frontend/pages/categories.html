@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Categories — Glow & Bloom</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+  <div class="container page-header"><h1>Shop by Category</h1><p class="muted">Explore our collections.</p></div>
+  <div class="container" style="padding-bottom:60px">
+    <div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>
+  </div>
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <script src="../js/data.js"></script><script src="../js/currency.js"></script><script src="../js/cart.js"></script>
+  <script>
+    (async () => { await (window.CatalogReady || Promise.resolve());
+    Currency.init(); Cart.updateBadges();
+    const g = document.getElementById('categoryGrid');
+    CATEGORIES.forEach(c => {
+      const count = PRODUCTS.filter(p => p.category === c.id).length;
+      const a = document.createElement('a');
+      a.href = `products.html?category=${c.id}`;
+      a.className = 'category-card';
+      a.innerHTML = `<div class="cat-icon">${c.icon}</div><h4>${c.name}</h4><small>${c.desc}</small><br><small class="muted">${count} items</small>`;
+      g.appendChild(a);
+    });
+    })();
+  </script>
+</body></html>

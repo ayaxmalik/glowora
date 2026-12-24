@@ -1,0 +1,4 @@
+const {supabase,hasSupabase}=require('../config/supabase'); const store=require('./store');
+async function list(){ if(!hasSupabase)return store.CATEGORIES; const {data,error}=await supabase.from('categories').select('id,slug,name,description,image_url,sort_order,active,products(count)').eq('active',true).order('sort_order',{ascending:true}); if(error)throw error; return (data||[]).map(c=>({id:c.id,slug:c.slug,name:c.name,image_url:c.image_url,display_order:c.sort_order||0,product_count:c.products?.[0]?.count||0,active:c.active})); }
+async function getBySlug(slug){if(!hasSupabase)return store.CATEGORIES.find(c=>c.id===slug||c.slug===slug)||null;const {data,error}=await supabase.from('categories').select('*').eq('slug',slug).maybeSingle();if(error)throw error;return data;}
+module.exports={list,getBySlug};

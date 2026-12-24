@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout — Glow & Bloom</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+  <div class="container page-header"><h1>Checkout</h1><p class="muted">Guest checkout — no account needed.</p></div>
+  <div class="container cart-layout" style="padding-bottom:60px">
+    <form id="checkoutForm">
+      <div class="form-grid">
+        <div class="field"><label>Full Name *</label><input required name="fullName" /></div>
+        <div class="field"><label>Phone Number *</label><input required name="phone" /></div>
+        <div class="field"><label>Country *</label><select required name="country" id="coCountry"></select></div>
+        <div class="field"><label>City *</label><input required name="city" /></div>
+        <div class="field full"><label>Complete Delivery Address *</label><textarea required name="address" rows="3"></textarea></div>
+        <div class="field full"><label>Order Notes (optional)</label><textarea name="notes" rows="2"></textarea></div>
+      </div>
+
+      <h3 style="margin:22px 0 8px">Payment Method</h3>
+      <div class="payment-options">
+        <label class="pay-card active" data-pay="cod"><input type="radio" name="payment" value="cod" checked hidden> 💵 Cash on Delivery<small class="muted" style="display:block">Pay when your order arrives.</small></label>
+        <label class="pay-card" data-pay="bank"><input type="radio" name="payment" value="bank" hidden> 🏦 Bank Transfer<small class="muted" style="display:block">Upload screenshot after transfer.</small></label>
+      </div>
+
+      <div id="bankBox" class="bank-details" style="display:none">
+        <h4 style="margin-bottom:8px">Bank Details</h4>
+        <div id="bankInfo"><p class="muted">Loading bank details…</p></div>
+        <p class="muted" style="margin-top:8px">Transfer the total amount, then upload your payment screenshot below. Admin will verify manually.</p>
+        <div class="field" style="margin-top:10px">
+          <label>Payment Screenshot (JPG/PNG, max 5MB)</label>
+          <input type="file" name="proof" accept="image/png,image/jpeg" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="submit" style="margin-top:20px;width:100%;justify-content:center">Place Order →</button>
+    </form>
+
+    <aside class="summary">
+      <h3 style="margin-bottom:12px">Your Order</h3>
+      <div id="orderItems"></div>
+      <div class="summary-row total"><span>Total</span><span id="tot">0</span></div>
+    </aside>
+  </div>
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <script src="../js/data.js"></script><script src="../js/currency.js"></script><script src="../js/cart.js"></script>
+  <script>
+    (async () => { await (window.CatalogReady || Promise.resolve()); Currency.init(); Cart.updateBadges();
+    fetch('/api/settings/bank').then(r=>r.json()).then(j=>{ const b=j.data||{}; const box=document.getElementById('bankInfo'); const details=b.bank_details||b; const fields=[['Bank Name',details.bank_name],['Account Holder',details.account_holder],['Account Number',details.account_number],['IBAN',details.iban]]; box.innerHTML=fields.filter(x=>x[1]).map(x=>`<p>${x[0]}: <b>${String(x[1]).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b></p>`).join('') || '<p class="muted">Bank transfer details are not configured. Please choose Cash on Delivery.</p>'; }).catch(()=>{});
+    const co = document.getElementById('coCountry');
+    MARKETS.forEach(m => { const o = document.createElement('option'); o.value = m.code; o.textContent = m.name; co.appendChild(o); });
+    co.value = Currency.getMarket();
+
+    const items = Cart.getItems();
+    if (!items.length) { alert('Your cart is empty.'); location.href = 'cart.html'; }
+    document.getElementById('orderItems').innerHTML = items.map(it =>
+      `<div class="summary-row"><span>${it.product.name} ×${it.qty}</span><span>${Currency.format(Currency.priceFor(it.product) * it.qty)}</span></div>`
+    ).join('');
+    document.getElementById('tot').textContent = Currency.format(Cart.subtotal());
+
+    document.querySelectorAll('.pay-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        card.querySelector('input').checked = true;
+        document.getElementById('bankBox').style.display = card.dataset.pay === 'bank' ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('checkoutForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const method = fd.get('payment');
+      const submit = e.target.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = 'Placing order…';
+      try {
+        let proofPath = null;
+        const proof = fd.get('proof');
+        if (method === 'bank' && proof && proof.size) {
+          const up = new FormData(); up.append('proof', proof);
+          const ur = await fetch('/api/orders/upload-proof', { method:'POST', body:up });
+          const uj = await ur.json(); if (!ur.ok) throw new Error(uj.error || 'Payment proof upload failed'); proofPath = uj.data.path;
+        }
+        const payload = {
+          customer: { full_name: fd.get('fullName'), phone: fd.get('phone'), country: fd.get('country'), city: fd.get('city'), address: fd.get('address'), notes: fd.get('notes') },
+          items: items.map(i => ({ product_id: i.product.id, quantity: i.qty })),
+          market: Currency.getMarket(), payment_method: method, payment_proof_path: proofPath
+        };
+        const response = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || 'Could not place order');
+        const orderNum = result.data.order_number;
+        localStorage.setItem('gb_last_order', JSON.stringify({orderNumber:orderNum}));
+        Cart.clear(); location.href = `success.html?order=${encodeURIComponent(orderNum)}`;
+      } catch (err) { alert(err.message || 'Order failed. Please try again.'); submit.disabled=false; submit.textContent='Place Order →'; }
+    });
+    })();
+  </script>
+</body></html>

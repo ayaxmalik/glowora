@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order Success — Glow & Bloom</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+  <div class="container success-wrap">
+    <div class="success-icon">🎉</div>
+    <h1 style="font-family:'Playfair Display',serif">Thank you for your order!</h1>
+    <p class="muted">We've received your order and will contact you shortly via WhatsApp.</p>
+    <div class="order-id" id="orderId">—</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a href="tracking.html" class="btn btn-primary">Track Order →</a>
+      <a href="../index.html" class="btn btn-ghost">Continue Shopping</a>
+      <a href="https://wa.me/923714333635" target="_blank" class="btn btn-ghost">💬 WhatsApp Support</a>
+    </div>
+  </div>
+  <script src="../js/currency.js"></script>
+  <script>
+    Currency.init();
+    const o = new URLSearchParams(location.search).get('order') || '—';
+    document.getElementById('orderId').textContent = 'Order #' + o;
+  </script>
+</body></html>

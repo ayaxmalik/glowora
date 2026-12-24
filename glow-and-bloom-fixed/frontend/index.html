@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glow & Bloom — Premium Beauty & Lifestyle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>✨ Free delivery on orders over SAR 200 / PKR 10,000 / AED 200</span>
+      <div class="market-selector">
+        <label for="countrySelect">Deliver to:</label>
+        <select id="countrySelect"></select>
+        <select id="currencySelect"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">G&B</span>
+        <span class="logo-text">Glow <em>&</em> Bloom</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="index.html" class="active">Home</a>
+        <a href="pages/categories.html">Categories</a>
+        <a href="pages/products.html">All Products</a>
+        <a href="pages/about.html">About</a>
+        <a href="pages/contact.html">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <form class="search-box" id="searchForm">
+          <input type="search" id="searchInput" placeholder="Search products..." />
+          <button type="submit" aria-label="Search">🔍</button>
+        </form>
+        <a href="pages/cart.html" class="icon-btn cart-btn" aria-label="Cart">
+          🛒 <span class="badge" id="cartCount">0</span>
+        </a>
+        <button class="icon-btn" id="wishlistBtn" aria-label="Wishlist">
+          ♥ <span class="badge" id="wishCount">0</span>
+        </button>
+        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Slider -->
+  <section class="hero">
+    <div class="hero-slider" id="heroSlider">
+      <div class="hero-slide active" style="background-image:linear-gradient(120deg,#1a0b2e 0%,#3b1a6b 60%,#7b2ff7 100%)">
+        <div class="container hero-content">
+          <span class="pill">✨ New Season</span>
+          <h1>Premium Beauty <span class="grad">Glow & Bloom</span></h1>
+          <p>Shop the best skincare, fragrances & wellness at unbeatable prices.</p>
+          <a href="pages/products.html" class="btn btn-primary">Shop Now →</a>
+        </div>
+      </div>
+      <div class="hero-slide" style="background-image:linear-gradient(120deg,#2a0f4a 0%,#6a1fb8 60%,#b06bff 100%)">
+        <div class="container hero-content">
+          <span class="pill">🔥 Best Deals</span>
+          <h1>Up to <span class="grad">40% Off</span> Luxury Fragrances</h1>
+          <p>Discover signature scents crafted for every moment.</p>
+          <a href="pages/products.html?category=fragrances" class="btn btn-primary">Explore →</a>
+        </div>
+      </div>
+      <div class="hero-slide" style="background-image:linear-gradient(120deg,#1b0f3b 0%,#4b1d9c 60%,#9a5cff 100%)">
+        <div class="container hero-content">
+          <span class="pill">🌿 Clean Beauty</span>
+          <h1>Skincare That <span class="grad">Loves You Back</span></h1>
+          <p>Dermatologist-tested, cruelty-free, and glow-boosting.</p>
+          <a href="pages/products.html?category=skincare" class="btn btn-primary">Discover →</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- Trust bar -->
+  <section class="trust-bar">
+    <div class="container trust-grid">
+      <div class="trust-item"><span>🚚</span><div><strong>Free Delivery</strong><small>All Over Pakistan & Gulf</small></div></div>
+      <div class="trust-item"><span>🛡️</span><div><strong>Secure Payment</strong><small>100% Protected</small></div></div>
+      <div class="trust-item"><span>🎧</span><div><strong>24/7 Support</strong><small>Always Here</small></div></div>
+      <div class="trust-item"><span>💎</span><div><strong>100% Authentic</strong><small>Original Products</small></div></div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Shop by Category</h2>
+        <a href="pages/categories.html" class="link">View All →</a>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Featured Products</h2>
+        <a href="pages/products.html" class="link">View All →</a>
+      </div>
+      <div class="product-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <!-- New Arrivals -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>New Arrivals</h2>
+        <a href="pages/products.html?sort=new" class="link">View All →</a>
+      </div>
+      <div class="product-grid" id="newGrid"></div>
+    </div>
+  </section>
+
+  <!-- Best Sellers -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Best Sellers</h2>
+        <a href="pages/products.html?sort=popular" class="link">View All →</a>
+      </div>
+      <div class="product-grid" id="bestGrid"></div>
+    </div>
+  </section>
+
+  <!-- Special Offer Banner -->
+  <section class="promo-banner">
+    <div class="container promo-inner">
+      <div>
+        <span class="pill">Limited Time</span>
+        <h2>Glow & Bloom <span class="grad">Mega Sale</span></h2>
+        <p>Up to 40% off across skincare, fragrance & wellness.</p>
+        <a href="pages/products.html" class="btn btn-primary">Shop the Sale →</a>
+      </div>
+      <div class="promo-art">🌸</div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="section">
+    <div class="container benefits-grid">
+      <div class="benefit"><span>💜</span><h3>Clean Ingredients</h3><p>Curated, cruelty-free formulas.</p></div>
+      <div class="benefit"><span>🌍</span><h3>Global Brands</h3><p>Loved in PK, KSA & UAE.</p></div>
+      <div class="benefit"><span>📦</span><h3>Fast Shipping</h3><p>Dispatch within 24 hours.</p></div>
+      <div class="benefit"><span>🤝</span><h3>Easy Returns</h3><p>7-day hassle-free returns.</p></div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter">
+    <div class="container newsletter-inner">
+      <div>
+        <h2>Join the Glow Club</h2>
+        <p>Get 10% off your first order + early access to drops.</p>
+      </div>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Your email address" required />
+        <button class="btn btn-primary" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">G&B</span><span class="logo-text">Glow <em>&</em> Bloom</span></div>
+        <p class="muted">Premium beauty & lifestyle, delivered with care.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="pages/categories.html">Categories</a>
+        <a href="pages/products.html">All Products</a>
+        <a href="pages/products.html?sort=popular">Best Sellers</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="pages/about.html">About Us</a>
+        <a href="pages/contact.html">Contact</a>
+        <a href="pages/tracking.html">Track Order</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="pages/checkout.html">Checkout Help</a>
+        <a href="https://wa.me/923714333635" target="_blank">WhatsApp Support</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> Glow & Bloom. All rights reserved.</span>
+      <span>PKR · SAR · AED</span>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.7 6L4 29l8.2-1.7c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 22c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.9 1 1-4.7-.2-.4C5.5 18 5 16.5 5 15c0-6.1 4.9-11 11-11s11 4.9 11 11-4.9 11-11 11zm6.1-8.2c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-1.4 1.4-1.4 3.4-.2 5.4 1.2 2 2.7 3.6 4.8 4.7 2.1 1.1 4.1 1.1 5.5.9.9-.1 2.1-1 2.5-1.9.3-.9.3-1.7.2-1.9s-.3-.2-.6-.4z"/></svg>
+  </a>
+
+  <script src="js/data.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

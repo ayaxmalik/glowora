@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact — Glow & Bloom</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+  <div class="container page-header"><h1>Contact Us</h1></div>
+  <div class="container" style="max-width:620px;padding-bottom:60px">
+    <form class="form-grid" id="contactForm" style="margin-top:20px">
+      <div class="field"><label>Name *</label><input required></div>
+      <div class="field"><label>Email *</label><input type="email" required></div>
+      <div class="field full"><label>Message *</label><textarea rows="4" required></textarea></div>
+      <button class="btn btn-primary full" style="grid-column:1/-1;justify-content:center">Send Message</button>
+    </form>
+    <div class="summary" style="margin-top:20px">
+      <p>💬 WhatsApp: <a class="link" href="https://wa.me/923714333635" target="_blank">+92 371 4333635</a></p>
+      <p>📧 Email: support@glowandbloom.com</p>
+    </div>
+  </div>
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <script>
+    document.getElementById('contactForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); alert('Thanks! We will reply soon. ✨'); });
+  </script>
+</body></html>

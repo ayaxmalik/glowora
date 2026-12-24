@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — Glow & Bloom</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand"><span class="logo-mark">G&amp;B</span> Glow &amp; Bloom</div>
+      <div class="side-link active" data-view="dashboard">🏠 Dashboard</div>
+      <div class="side-link" data-view="products">📦 Products</div>
+      <div class="side-link" data-view="categories">🗂️ Categories</div>
+      <div class="side-link" data-view="orders">🧾 Orders</div>
+      <div class="side-link" data-view="markets">🌍 Markets &amp; Currency</div>
+      <div class="side-link" data-view="settings">⚙️ Settings</div>
+      <div class="side-link" onclick="logout()" style="margin-top:auto">🚪 Logout</div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <h2 id="viewTitle">Dashboard</h2>
+        </div>
+        <div class="admin-chip"><span class="avatar">A</span><span id="adminEmail">Admin</span></div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="section-view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon bg-purple">🛒</div><h3 id="statOrders">0</h3><small>Total Orders</small></div>
+          <div class="stat-card"><div class="stat-icon bg-green">💰</div><h3 id="statSales">PKR 0</h3><small>Total Sales</small></div>
+          <div class="stat-card"><div class="stat-icon bg-orange">👥</div><h3 id="statCustomers">0</h3><small>Customers</small></div>
+          <div class="stat-card"><div class="stat-icon bg-blue">📦</div><h3 id="statProducts">0</h3><small>Products</small></div>
+        </div>
+        <div class="quick-actions">
+          <div class="qa qa-purple" onclick="showView('products');openProductModal()">➕ Add Product</div>
+          <div class="qa qa-green" onclick="showView('categories');openCategoryModal()">➕ Add Category</div>
+          <div class="qa qa-orange" onclick="showView('orders')">🧾 View Orders</div>
+          <div class="qa qa-blue" onclick="showView('settings')">🏦 Update Bank</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Sales Overview (Last 7 Days)</h3></div>
+          <svg id="salesChart" class="chart-svg" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Recent Orders</h3></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Alerts</h3></div>
+            <p>Pending orders: <b id="statPending">0</b></p>
+            <p>Low-stock products: <b id="statLowStock">0</b></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="section-view" id="view-products">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Products</h3>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">➕ Add Product</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th></th><th>Name / SKU</th><th>Category</th><th>Stock</th><th>Price</th><th>Discount</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody id="productsBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="section-view" id="view-categories">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Categories</h3>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">➕ Add Category</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody id="categoriesBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="section-view" id="view-orders">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Orders</h3>
+            <button class="btn btn-ghost btn-sm" onclick="exportOrdersCsv()">⬇ Export CSV</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Market</th><th>Total</th><th>Payment</th><th>Status</th><th>Pay Status</th><th>Actions</th></tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- MARKETS -->
+      <section class="section-view" id="view-markets">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Markets &amp; Currency</h3>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('mkCode').value='';UI.openModal('marketModal')">➕ Add Market</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Name</th><th>Currency</th><th>Shipping</th><th>Active</th><th>Default</th><th>Actions</th></tr></thead>
+            <tbody id="marketsBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="section-view" id="view-settings">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Bank Settings</h3></div>
+            <div class="field"><label>Bank Name</label><input id="bankName"/></div>
+            <div class="field"><label>Account Holder</label><input id="bankHolder"/></div>
+            <div class="field"><label>Account Number</label><input id="bankNumber"/></div>
+            <div class="field"><label>IBAN</label><input id="bankIban"/></div>
+            <div class="field"><label>Instructions</label><textarea id="bankInstructions" rows="3"></textarea></div>
+            <button class="btn btn-primary" onclick="saveBank()">Save Bank Settings</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Store Settings</h3></div>
+            <div class="field"><label>Store Name</label><input id="storeName"/></div>
+            <div class="field"><label>WhatsApp Number</label><input id="storeWhatsApp"/></div>
+            <div class="field"><label>Contact Email</label><input id="storeEmail"/></div>
+            <div class="field"><label>Contact Phone</label><input id="storePhone"/></div>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="storeMaintenance"/> Maintenance mode</label>
+            <button class="btn btn-primary" onclick="saveStore()">Save Store Settings</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <h3 id="productModalTitle">Add Product</h3>
+      <input type="hidden" id="prodId"/>
+      <div class="field"><label>Name *</label><input id="prodName"/></div>
+      <div class="field"><label>SKU *</label><input id="prodSku"/></div>
+      <div class="field"><label>Category</label><select id="prodCategory"></select></div>
+      <div class="field"><label>Image URL</label><input id="prodImage"/></div>
+      <div class="field"><label>Short Description</label><input id="prodShort"/></div>
+      <div class="field"><label>Description</label><textarea id="prodDesc" rows="3"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Stock</label><input type="number" id="prodStock"/></div>
+        <div class="field"><label>Discount %</label><input type="number" id="prodDiscount"/></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>Price</label><input type="number" id="prodPrice" min="0" step="0.01" required/></div>
+        <div class="field"><label>Currency</label><select id="prodCurrency"><option value="PKR">PKR</option><option value="SAR">SAR</option><option value="USD">USD</option></select></div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">
+        <label><input type="checkbox" id="prodFeatured"/> Featured</label>
+        <label><input type="checkbox" id="prodNew"/> New</label>
+        <label><input type="checkbox" id="prodBest"/> Best Seller</label>
+        <label><input type="checkbox" id="prodActive" checked/> Active</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="UI.closeModal('productModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY MODAL -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal">
+      <h3>Category</h3>
+      <input type="hidden" id="catId"/>
+      <div class="field"><label>Name *</label><input id="catName"/></div>
+      <div class="field"><label>Slug *</label><input id="catSlug"/></div>
+      <div class="field"><label>Description</label><textarea id="catDesc" rows="2"></textarea></div>
+      <label><input type="checkbox" id="catActive" checked/> Active</label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="UI.closeModal('categoryModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCategory()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <h3>Order Details</h3>
+      <div id="orderDetailBody"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="UI.closeModal('orderModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKET MODAL -->
+  <div class="modal-backdrop" id="marketModal">
+    <div class="modal">
+      <h3>Market</h3>
+      <div class="field"><label>Code (e.g. QA)</label><input id="mkCode"/></div>
+      <div class="field"><label>Name</label><input id="mkName"/></div>
+      <div class="field"><label>Currency</label><input id="mkCurrency"/></div>
+      <div class="field"><label>Shipping Charge</label><input type="number" id="mkShipping"/></div>
+      <div style="display:flex;gap:14px;margin:8px 0">
+        <label><input type="checkbox" id="mkActive" checked/> Active</label>
+        <label><input type="checkbox" id="mkDefault"/> Default</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="UI.closeModal('marketModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveMarket()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/markets.js"></script>
+  <script src="js/settings.js"></script>
+  <script>
+    document.getElementById('adminEmail').textContent = localStorage.getItem('gb_admin_email') || 'Admin';
+    const VIEW_TITLES = { dashboard:'Dashboard', products:'Products', categories:'Categories', orders:'Orders', markets:'Markets & Currency', settings:'Settings' };
+    function showView(v) {
+      document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.querySelectorAll('.side-link').forEach(l => l.classList.toggle('active', l.dataset.view === v));
+      document.getElementById('viewTitle').textContent = VIEW_TITLES[v] || v;
+      document.getElementById('sidebar').classList.remove('open');
+      if (v === 'dashboard') loadDashboard();
+      if (v === 'products') loadProducts();
+      if (v === 'categories') loadCategories();
+      if (v === 'orders') loadOrders();
+      if (v === 'markets') loadMarkets();
+      if (v === 'settings') loadSettings();
+    }
+    document.querySelectorAll('.side-link[data-view]').forEach(l => l.addEventListener('click', () => showView(l.dataset.view)));
+    showView('dashboard');
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart — Glow & Bloom</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+  <div class="container page-header"><h1>Shopping Cart</h1></div>
+  <div class="container cart-layout" style="padding-bottom:60px">
+    <div id="cartItems"></div>
+    <aside class="summary">
+      <h3 style="margin-bottom:12px">Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span id="sub">0</span></div>
+      <div class="summary-row"><span>Shipping</span><span>Free</span></div>
+      <div class="summary-row total"><span>Total</span><span id="tot">0</span></div>
+      <a href="checkout.html" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px">Proceed to Checkout →</a>
+    </aside>
+  </div>
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <script src="../js/data.js"></script><script src="../js/currency.js"></script><script src="../js/cart.js"></script>
+  <script>
+    (async()=>{ await (window.CatalogReady || Promise.resolve()); Currency.init(); Cart.updateBadges();
+    function render() {
+      const items = Cart.getItems();
+      const wrap = document.getElementById('cartItems');
+      wrap.innerHTML = '';
+      if (!items.length) { wrap.innerHTML = '<div class="summary"><p class="muted">Your cart is empty.</p><a href="products.html" class="btn btn-primary" style="margin-top:12px">Shop Now →</a></div>'; }
+      items.forEach(it => {
+        const price = Currency.priceFor(it.product);
+        const old = it.product.discount ? Math.round(price / (1 - it.product.discount / 100)) : 0;
+        const el = document.createElement('div');
+        el.className = 'cart-item';
+        el.innerHTML = `
+          <img src="${it.product.images[0]}" alt="${it.product.name}">
+          <div>
+            <h4>${it.product.name}</h4>
+            <small class="muted">${it.product.sku}</small>
+            <div class="price-row" style="margin-top:6px">
+              <span class="price">${Currency.format(price)}</span>
+              ${old ? `<span class="old-price">${Currency.format(old)}</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <div class="qty">
+              <button data-dec="${it.id}">−</button><span>${it.qty}</span><button data-inc="${it.id}">+</button>
+            </div>
+            <button class="btn btn-ghost" data-rm="${it.id}" style="padding:6px 12px;font-size:.8rem">Remove</button>
+          </div>`;
+        el.querySelector('[data-inc]').onclick = () => { Cart.setQty(it.id, it.qty + 1); render(); };
+        el.querySelector('[data-dec]').onclick = () => { Cart.setQty(it.id, it.qty - 1); render(); };
+        el.querySelector('[data-rm]').onclick = () => { Cart.remove(it.id); render(); };
+        wrap.appendChild(el);
+      });
+      const s = Cart.subtotal();
+      document.getElementById('sub').textContent = Currency.format(s);
+      document.getElementById('tot').textContent = Currency.format(s);
+      Cart.updateBadges();
+    }
+    document.addEventListener('cartchange', render);
+    document.addEventListener('marketchange', async () => { await window.loadCatalogForMarket(Currency.getMarket()); render(); });
+    render();
+    })();
+  </script>
+</body></html>

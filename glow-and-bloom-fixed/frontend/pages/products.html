@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All Products — Glow & Bloom</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="container page-header"><h1>All Products</h1><p class="muted">Discover our curated collection.</p></div>
+  <div class="container">
+    <div class="filters" id="categoryChips"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+      <input class="select" id="searchInput" placeholder="Search products..." style="flex:1;min-width:200px" />
+      <select class="select" id="sortSelect">
+        <option value="new">Newest</option>
+        <option value="popular">Best Sellers</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    <div class="product-grid" id="productGrid" style="padding-bottom:60px"></div>
+  </div>
+  <a href="https://wa.me/923714333635" target="_blank" class="whatsapp-float">💬</a>
+  <script src="../js/data.js"></script>
+  <script src="../js/currency.js"></script>
+  <script src="../js/cart.js"></script>
+  <script>
+    (async () => { await (window.CatalogReady || Promise.resolve());
+    const params = new URLSearchParams(location.search);
+    let activeCat = params.get('category') || 'all';
+    let search = params.get('search') || '';
+    let sort = params.get('sort') || 'new';
+
+    Currency.init(); Cart.updateBadges();
+    const si = document.getElementById('searchInput'); if (si) si.value = search;
+    const ss = document.getElementById('sortSelect'); if (ss) ss.value = sort;
+
+    const chips = document.getElementById('categoryChips');
+    [{ id:'all', name:'All' }, ...CATEGORIES].forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (c.id === activeCat ? ' active' : '');
+      b.textContent = c.name;
+      b.onclick = () => { activeCat = c.id; render(); updateChips(); };
+      chips.appendChild(b);
+    });
+    function updateChips() {
+      [...chips.children].forEach((b, i) => {
+        const id = i === 0 ? 'all' : CATEGORIES[i - 1].id;
+        b.classList.toggle('active', id === activeCat);
+      });
+    }
+
+    function getFiltered() {
+      let list = PRODUCTS.slice();
+      if (activeCat !== 'all') list = list.filter(p => p.category === activeCat);
+      if (search) {
+        const q = search.toLowerCase();
+        list = list.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      }
+      if (sort === 'low') list.sort((a, b) => Currency.priceFor(a) - Currency.priceFor(b));
+      else if (sort === 'high') list.sort((a, b) => Currency.priceFor(b) - Currency.priceFor(a));
+      else if (sort === 'popular') list.sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
+      else list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      return list;
+    }
+    function render() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+      const list = getFiltered();
+      if (!list.length) { grid.innerHTML = '<p class="muted">No products found.</p>'; return; }
+      list.forEach(p => grid.appendChild(productCard(p)));
+    }
+    si.addEventListener('input', e => { search = e.target.value; render(); });
+    ss.addEventListener('change', e => { sort = e.target.value; render(); });
+    document.addEventListener('marketchange', async () => { await window.loadCatalogForMarket(Currency.getMarket()); render(); });
+    render();
+    })();
+  </script>
+</body>
+</html>
