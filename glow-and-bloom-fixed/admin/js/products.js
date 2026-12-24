@@ -1,4 +1,30 @@
 let PRODUCTS_CACHE = [];
+let PRODUCT_IMAGE_PREVIEW_URL = null;
+
+function setProductImagePreview(src, label = '') {
+  const wrap = document.getElementById('prodImagePreviewWrap');
+  const img = document.getElementById('prodImagePreview');
+  const name = document.getElementById('prodImagePreviewName');
+  if (!wrap || !img) return;
+  if (!src) { wrap.hidden = true; img.removeAttribute('src'); if (name) name.textContent = ''; return; }
+  img.src = src;
+  if (name) name.textContent = label;
+  wrap.hidden = false;
+}
+
+function handleProductImageSelection() {
+  const file = document.getElementById('prodImageFile')?.files?.[0];
+  if (!file) return;
+  if (PRODUCT_IMAGE_PREVIEW_URL) URL.revokeObjectURL(PRODUCT_IMAGE_PREVIEW_URL);
+  PRODUCT_IMAGE_PREVIEW_URL = URL.createObjectURL(file);
+  setProductImagePreview(PRODUCT_IMAGE_PREVIEW_URL, file.name);
+}
+
+document.getElementById('prodImageFile')?.addEventListener('change', handleProductImageSelection);
+document.getElementById('prodImage')?.addEventListener('input', (event) => {
+  if (!document.getElementById('prodImageFile')?.files?.length) setProductImagePreview(event.target.value.trim());
+});
+
 async function loadProducts() {
   const { data } = await API.get('/admin/products');
   PRODUCTS_CACHE = data;
@@ -31,7 +57,10 @@ function openProductModal(existing = null) {
   document.getElementById('prodDiscount').value = p.discount_percent || p.discount || 0;
   document.getElementById('prodDesc').value = p.description || '';
   document.getElementById('prodShort').value = p.short_description || '';
-  document.getElementById('prodImage').value = (p.images?.[0] || p.product_images?.[0]?.url || '');
+  document.getElementById('prodImage').value = (p.images?.[0] || p.product_images?.[0]?.image_url || p.product_images?.[0]?.url || '');
+  document.getElementById('prodImageFile').value = '';
+  if (PRODUCT_IMAGE_PREVIEW_URL) { URL.revokeObjectURL(PRODUCT_IMAGE_PREVIEW_URL); PRODUCT_IMAGE_PREVIEW_URL = null; }
+  setProductImagePreview(document.getElementById('prodImage').value);
   document.getElementById('prodPrice').value = p.price || '';
   document.getElementById('prodCurrency').value = p.currency || 'PKR';
   document.getElementById('prodFeatured').checked = !!p.featured;
@@ -57,7 +86,7 @@ async function saveProduct() {
     discount_percent: Number(document.getElementById('prodDiscount').value),
     description: document.getElementById('prodDesc').value,
     short_description: document.getElementById('prodShort').value,
-    images: document.getElementById('prodImage').value ? [document.getElementById('prodImage').value] : [],
+    images: document.getElementById('prodImage').value.trim() ? [document.getElementById('prodImage').value.trim()] : [],
     featured: document.getElementById('prodFeatured').checked,
     is_new: document.getElementById('prodNew').checked,
     best_seller: document.getElementById('prodBest').checked,
@@ -70,10 +99,20 @@ async function saveProduct() {
   if (!Number.isFinite(payload.price) || payload.price <= 0) return UI.toast('Valid product price enter karein.', 'error');
   if (!Number.isFinite(payload.stock) || payload.stock < 0) return UI.toast('Valid stock quantity enter karein.', 'error');
   try {
+    const imageFile = document.getElementById('prodImageFile').files[0];
+    if (imageFile) {
+      const form = new FormData();
+      form.append('image', imageFile);
+      const uploaded = await API.post('/admin/products/upload-image', form);
+      payload.images = [uploaded.data.url];
+    }
     if (id) await API.put(`/admin/products/${id}`, payload);
     else await API.post('/admin/products', payload);
     await loadProducts();
     UI.closeModal('productModal');
+    document.getElementById('prodImageFile').value = '';
+    if (PRODUCT_IMAGE_PREVIEW_URL) { URL.revokeObjectURL(PRODUCT_IMAGE_PREVIEW_URL); PRODUCT_IMAGE_PREVIEW_URL = null; }
+    setProductImagePreview('');
     UI.toast('Product saved ✓');
   } catch (e) { UI.toast(e.message, 'error'); }
 }
