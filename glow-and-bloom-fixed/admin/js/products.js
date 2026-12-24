@@ -49,8 +49,8 @@ async function editProduct(id) {
 async function saveProduct() {
   const id = document.getElementById('prodId').value;
   const payload = {
-    name: document.getElementById('prodName').value,
-    sku: document.getElementById('prodSku').value,
+    name: document.getElementById('prodName').value.trim(),
+    sku: document.getElementById('prodSku').value.trim(),
     slug: document.getElementById('prodName').value.toLowerCase().replace(/\s+/g, '-'),
     category_id: document.getElementById('prodCategory').value || null,
     stock: Number(document.getElementById('prodStock').value),
@@ -65,12 +65,16 @@ async function saveProduct() {
     price: Number(document.getElementById('prodPrice').value),
     currency: document.getElementById('prodCurrency').value,
   };
+  if (!payload.name) return UI.toast('Product name zaroor likhein.', 'error');
+  if (!payload.sku) return UI.toast('Product SKU zaroor likhein.', 'error');
+  if (!Number.isFinite(payload.price) || payload.price <= 0) return UI.toast('Valid product price enter karein.', 'error');
+  if (!Number.isFinite(payload.stock) || payload.stock < 0) return UI.toast('Valid stock quantity enter karein.', 'error');
   try {
     if (id) await API.put(`/admin/products/${id}`, payload);
     else await API.post('/admin/products', payload);
+    await loadProducts();
     UI.closeModal('productModal');
     UI.toast('Product saved ✓');
-    loadProducts();
   } catch (e) { UI.toast(e.message, 'error'); }
 }
 
