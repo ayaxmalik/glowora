@@ -21,7 +21,7 @@ exports.getStoreSettings = asyncHandler(async (_req, res) => {
   }
   const { data, error } = await supabase.from('store_settings').select('*').eq('id', 1).maybeSingle();
   if (error) throw error;
-  res.json({ success: true, data: data ? {...data, whatsapp_number:data.whatsapp, maintenance_mode:false} : {} });
+  res.json({ success: true, data: data ? {...data, whatsapp_number:data.whatsapp, maintenance_mode:!!data.maintenance_mode} : { store_name:'Glow & Bloom', whatsapp_number:'923714333635', maintenance_mode:!!payload.maintenance_mode } });
 });
 
 exports.updateStoreSettings = asyncHandler(async (req, res) => {
@@ -29,7 +29,7 @@ exports.updateStoreSettings = asyncHandler(async (req, res) => {
   const b = req.body || {};
   const { data: current, error: readError } = await supabase.from('store_settings').select('*').eq('id',1).maybeSingle();
   if (readError) throw readError;
-  const payload = { id:1, store_name:b.store_name ?? current?.store_name ?? 'Glow & Bloom', whatsapp:b.whatsapp_number ?? current?.whatsapp ?? '923714333635', contact_email:b.contact_email ?? current?.contact_email ?? null, contact_phone:b.contact_phone ?? current?.contact_phone ?? null, updated_at:new Date().toISOString() };
+  const payload = { id:1, store_name:b.store_name ?? current?.store_name ?? 'Glow & Bloom', whatsapp:b.whatsapp_number ?? current?.whatsapp ?? '923714333635', contact_email:b.contact_email ?? current?.contact_email ?? null, contact_phone:b.contact_phone ?? current?.contact_phone ?? null, maintenance_mode:b.maintenance_mode ?? current?.maintenance_mode ?? false, updated_at:new Date().toISOString() };
   const { error } = await supabase.from('store_settings').upsert(payload);
   if (error) throw error;
   await logAdminAction(req.admin.id, 'update_store_settings', 'store_settings', 1, {});
