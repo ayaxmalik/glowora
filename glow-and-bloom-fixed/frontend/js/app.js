@@ -89,9 +89,19 @@ function productCard(p) {
   const wished = Cart.wishlist.includes(p.id);
   const card = document.createElement('div');
   card.className = 'product-card';
+  const imageList = (Array.isArray(p.images) ? p.images : [])
+    .map(image => typeof image === 'string' ? image : (image?.url || image?.image_url || image?.src || ''))
+    .filter(Boolean);
+  if (!imageList.length) imageList.push('https://via.placeholder.com/600x600?text=Glow+%26+Bloom');
+  let imageIndex = 0;
   card.innerHTML = `
     <div class="product-thumb">
-      <img src="${p.images[0]}" alt="${p.name}" loading="lazy" />
+      <img class="product-card-image" src="${imageList[0]}" alt="${p.name}" loading="lazy" />
+      ${imageList.length > 1 ? `
+        <button class="product-image-arrow product-image-prev" type="button" aria-label="Previous image">‹</button>
+        <button class="product-image-arrow product-image-next" type="button" aria-label="Next image">›</button>
+        <span class="product-image-count">1 / ${imageList.length}</span>
+      ` : ''}
       ${p.discount ? `<span class="discount-badge">-${p.discount}%</span>` : ''}
       <button class="wish-btn ${wished ? 'active' : ''}" data-wish="${p.id}">♥</button>
     </div>
@@ -106,6 +116,21 @@ function productCard(p) {
         ${p.stock <= 0 ? 'Out of Stock' : '🛒 Add to Cart'}
       </button>
     </div>`;
+  if (imageList.length > 1) {
+    const image = card.querySelector('.product-card-image');
+    const counter = card.querySelector('.product-image-count');
+    const showImage = nextIndex => {
+      imageIndex = (nextIndex + imageList.length) % imageList.length;
+      image.src = imageList[imageIndex];
+      counter.textContent = `${imageIndex + 1} / ${imageList.length}`;
+    };
+    card.querySelector('.product-image-prev').addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation(); showImage(imageIndex - 1);
+    });
+    card.querySelector('.product-image-next').addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation(); showImage(imageIndex + 1);
+    });
+  }
   card.querySelector('[data-add]').addEventListener('click', e => {
     e.preventDefault(); Cart.add(p.id); flash(e.target, 'Added ✓');
   });
