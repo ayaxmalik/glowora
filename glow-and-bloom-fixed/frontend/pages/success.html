@@ -23,16 +23,37 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
     <h1 style="font-family:'Playfair Display',serif">Thank you for your order!</h1>
     <p class="muted">We've received your order and will contact you shortly via WhatsApp.</p>
     <div class="order-id" id="orderId">—</div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <a href="tracking.html" class="btn btn-primary">Track Order →</a>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+      <button type="button" class="btn btn-ghost" id="copyOrderBtn">📋 Copy Order Number</button>
+      <a href="tracking.html" id="trackOrderLink" class="btn btn-primary">Track Order →</a>
       <a href="../index.html" class="btn btn-ghost">Continue Shopping</a>
-      <a href="https://wa.me/923714333635" target="_blank" class="btn btn-ghost">💬 WhatsApp Support</a>
+      <a href="https://wa.me/923714333635" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp Support</a>
     </div>
+    <p class="muted" id="copyFeedback" role="status" aria-live="polite"></p>
   </div>
   <script src="../js/currency.js"></script>
   <script>
     Currency.init();
-    const o = new URLSearchParams(location.search).get('order') || '—';
-    document.getElementById('orderId').textContent = 'Order #' + o;
+    const o = new URLSearchParams(location.search).get('order') || '';
+    const orderText = o ? 'Order #' + o : 'Order number unavailable';
+    document.getElementById('orderId').textContent = orderText;
+    const trackLink = document.getElementById('trackOrderLink');
+    if (o) trackLink.href = 'tracking.html?order=' + encodeURIComponent(o);
+    else trackLink.removeAttribute('href');
+    document.getElementById('copyOrderBtn').addEventListener('click', async () => {
+      const feedback = document.getElementById('copyFeedback');
+      if (!o) { feedback.textContent = 'Order number is not available to copy.'; return; }
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(o);
+        else {
+          const field = document.createElement('textarea');
+          field.value = o; field.style.position = 'fixed'; field.style.opacity = '0';
+          document.body.appendChild(field); field.select();
+          const copied = document.execCommand('copy'); field.remove();
+          if (!copied) throw new Error('Copy unavailable');
+        }
+        feedback.textContent = 'Order number copied: ' + o;
+      } catch (_) { feedback.textContent = 'Copy failed. Please select and copy the order number above.'; }
+    });
   </script>
 </body></html>
