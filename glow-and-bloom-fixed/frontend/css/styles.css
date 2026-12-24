@@ -109,6 +109,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 .product-thumb{position:relative;aspect-ratio:1/1;background:#0f0824;overflow:hidden}
 .product-thumb img{width:100%;height:100%;object-fit:cover;transition:.4s}
 .product-card:hover .product-thumb img{transform:scale(1.06)}
+.product-image-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(10,6,24,.78);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:1.55rem;line-height:1;opacity:.92;transition:background .2s,opacity .2s}
+.product-image-arrow:hover{background:var(--purple);opacity:1}
+.product-image-prev{left:8px}
+.product-image-next{right:8px}
+.product-image-count{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:2;padding:2px 8px;border-radius:999px;background:rgba(10,6,24,.72);color:#fff;font-size:.7rem;line-height:1.5;pointer-events:none}
 .discount-badge{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px}
 .wish-btn{position:absolute;top:10px;right:10px;background:rgba(10,6,24,.75);border:1px solid var(--border);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.95rem;transition:.2s}
 .wish-btn.active{color:#f472b6;border-color:#f472b6}
