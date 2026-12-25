@@ -1,9 +1,9 @@
-// Market-specific mock prices. Admin will configure per market later.
+// Market-specific prices are stored in each product; markets are loaded from the live admin configuration.
 // Price is stored as number in local currency (PKR / SAR / AED).
-const MARKETS = [
+let MARKETS = [
   { code:'PK', name:'Pakistan', currency:'PKR', symbol:'Rs', rate_hint:1 },
   { code:'SA', name:'Saudi Arabia', currency:'SAR', symbol:'SAR', rate_hint:1 },
-  { code:'AE', name:'United Arab Emirates (USD)', currency:'USD', symbol:'USD', rate_hint:1 },
+  { code:'AE', name:'United Arab Emirates', currency:'AED', symbol:'AED', rate_hint:1 },
 ];
 
 let CATEGORIES = [
@@ -51,6 +51,18 @@ let PRODUCTS = [
     prices:{ PK:2600, SA:85, AE:82 } },
 ];
 
+// Load configured active markets before the storefront initializes its country selector.
+window.MarketsReady = (async () => {
+  try {
+    const response = await fetch(`${location.origin}/api/settings/markets`, {cache:'no-store'});
+    const result = await response.json();
+    if (response.ok && result.success && Array.isArray(result.data) && result.data.length) {
+      MARKETS = result.data.map(m => ({...m, currency:m.currency_code||m.currency, symbol:m.symbol||m.currency_code||m.currency}));
+    }
+  } catch (error) { console.warn('Configured markets unavailable; using defaults.', error); }
+  return MARKETS;
+})();
+
 // Load the real catalogue from the production API before any page renders.
 window.GB_API_BASE = `${location.origin}/api`;
 if (!['localhost','127.0.0.1'].includes(location.hostname)) { PRODUCTS=[]; CATEGORIES=[]; }
@@ -78,4 +90,4 @@ window.loadCatalogForMarket = async (market) => {
   } catch (e) { console.warn('Live catalogue unavailable.', e); if (!['localhost','127.0.0.1'].includes(location.hostname)) { PRODUCTS=[]; CATEGORIES=[]; } }
   return { PRODUCTS, CATEGORIES };
 };
-window.CatalogReady = window.loadCatalogForMarket(localStorage.getItem('gb_country') || 'PK');
+window.CatalogReady = (async () => { await window.MarketsReady; return window.loadCatalogForMarket(localStorage.getItem('gb_country') || 'PK'); })();
