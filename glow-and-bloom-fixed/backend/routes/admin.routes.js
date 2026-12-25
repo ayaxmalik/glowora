@@ -12,7 +12,7 @@ router.use(requireAdmin);
 router.get('/me',adminCtrl.me);router.get('/dashboard/stats',adminCtrl.stats);
 router.get('/store-settings',adminCtrl.getStoreSettings);router.put('/store-settings',adminCtrl.updateStoreSettings);
 router.get('/bank-settings',adminCtrl.getBankSettings);router.put('/bank-settings',adminCtrl.updateBankSettings);
-router.get('/orders',orderCtrl.list);router.get('/orders/export.csv',orderCtrl.exportCsv);router.get('/orders/:orderNumber',orderCtrl.getOne);router.get('/orders/:orderNumber/invoice',orderCtrl.invoice);router.patch('/orders/:orderNumber/status',orderCtrl.updateStatus);router.patch('/orders/:orderNumber/payment',orderCtrl.updatePaymentStatus);router.get('/orders/:orderNumber/proof',orderCtrl.getProofSignedUrl);
+router.get('/orders',orderCtrl.list);router.delete('/orders/:orderNumber',orderCtrl.remove);router.get('/orders/export.csv',orderCtrl.exportCsv);router.get('/orders/:orderNumber',orderCtrl.getOne);router.get('/orders/:orderNumber/invoice',orderCtrl.invoice);router.patch('/orders/:orderNumber/status',orderCtrl.updateStatus);router.patch('/orders/:orderNumber/payment',orderCtrl.updatePaymentStatus);router.get('/orders/:orderNumber/proof',orderCtrl.getProofSignedUrl);
 router.get('/products',productCtrl.list);
 router.post('/products/upload-images',(req,res,next)=>imageUpload.array('images',12)(req,res,err=>{if(err){if(err.code==='LIMIT_FILE_SIZE')err.status=413;return next(err);}next();}),productCtrl.uploadImages);
 router.post('/products/upload-image',(req,res,next)=>imageUpload.single('image')(req,res,err=>{if(err){if(err.code==='LIMIT_FILE_SIZE')err.status=413;return next(err);}next();}),(req,res,next)=>{req.files=req.file?[req.file]:[];next();},productCtrl.uploadImages);
