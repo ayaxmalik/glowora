@@ -14,6 +14,7 @@ async function loadOrders() {
       <td>
         <button class="btn btn-ghost btn-sm" onclick="viewOrder('${o.order_number}')">View</button>
         <a class="btn btn-ghost btn-sm" href="${API_BASE}/admin/orders/${o.order_number}/invoice" target="_blank">Invoice</a>
+        ${['shipped','delivered'].includes(String(o.status||'').toLowerCase())?'<button class="btn btn-danger btn-sm" onclick="deleteOrder(\''+UI.escape(o.order_number)+'\')">Delete</button>':''}
       </td>
     </tr>`).join('') || `<tr><td colspan="8" class="muted">No orders</td></tr>`;
 }
@@ -41,6 +42,7 @@ async function viewOrder(orderNumber) {
           <button class="btn btn-primary btn-sm" onclick="verifyPayment('${o.order_number}','verified')">Verify Payment</button>
           <button class="btn btn-danger btn-sm" onclick="verifyPayment('${o.order_number}','rejected')">Reject Payment</button>` : ''}
       </div>
+      ${['shipped','delivered'].includes(String(o.status||'').toLowerCase())?'<button class="btn btn-danger btn-sm" style="margin-top:14px" onclick="deleteOrder(\''+UI.escape(o.order_number)+'\')">Delete Order &amp; Proof</button>':''}
       <div id="proofBox" style="margin-top:14px"></div>
     `;
     UI.openModal('orderModal');
@@ -75,4 +77,14 @@ function exportOrdersCsv() {
       a.download = `glow-and-bloom-orders-${Date.now()}.csv`;
       a.click();
     });
+}
+async function deleteOrder(orderNumber){
+  if(!confirm('Permanently delete shipped/delivered order #'+orderNumber+'? Its order record and bank-transfer proof screenshot will be deleted. This cannot be undone.'))return;
+  try{
+    const result=await API.del('/admin/orders/'+encodeURIComponent(orderNumber));
+    UI.closeModal('orderModal');
+    await loadOrders();
+    if(typeof loadDashboard==='function')loadDashboard();
+    UI.toast(result.data?.proofFilesRemoved===false?'Order deleted; payment screenshot cleanup needs attention.':'Order and payment proof permanently deleted');
+  }catch(e){UI.toast(e.message,'error');}
 }
