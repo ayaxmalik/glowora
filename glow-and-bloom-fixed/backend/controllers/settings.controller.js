@@ -13,6 +13,13 @@ exports.bank = asyncHandler(async (_req, res) => {
   if(error) throw error; res.json({success:true,data:data?.bank_details||{}});
 });
 
+exports.tracking = asyncHandler(async (_req, res) => {
+  if (!hasSupabase) return res.json({ success: true, data: { meta_pixel_id: '', meta_pixel_enabled: false } });
+  const { data, error } = await supabase.from('store_settings').select('meta_pixel_id,meta_pixel_enabled').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  res.json({ success: true, data: { meta_pixel_id: data?.meta_pixel_id || '', meta_pixel_enabled: !!data?.meta_pixel_enabled } });
+});
+
 exports.health = asyncHandler(async (_req, res) => {
   res.json({
     success: true,
