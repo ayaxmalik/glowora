@@ -139,8 +139,8 @@ function productCard(p) {
       <h4><a class="product-details-link" href="/pages/product.html?id=${encodeURIComponent(p.id)}">${p.name}</a></h4>
       <span class="sku">${p.sku}</span>
       <div class="price-row">
-        <span class="price">${Currency.format(price)}</span>
-        ${old ? `<span class="old-price">${Currency.format(old)}</span>` : ''}
+        <span class="price">${Currency.format(price, p.currency || Currency.getCurrency())}</span>
+        ${old ? `<span class="old-price">${Currency.format(old, p.currency || Currency.getCurrency())}</span>` : ''}
       </div>
       <a class="product-details-link" href="/pages/product.html?id=${encodeURIComponent(p.id)}">View Details →</a>
       <button class="add-btn" data-add="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
