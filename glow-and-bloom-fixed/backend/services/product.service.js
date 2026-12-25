@@ -9,7 +9,7 @@ function mapRow(row) {
     description: row.description || '', category_id: row.category_id,
     category_slug: row.categories?.slug || null, stock: Number(row.stock || 0),
     discount: Number(row.discount_percent || 0), featured: !!(row.featured ?? row.is_featured),
-    is_new: !!row.is_new, best_seller: !!row.best_seller, active: row.active ?? row.is_published ?? true,
+    is_new: !!row.is_new, best_seller: !!row.best_seller, video_url: row.video_url || null, active: row.active ?? row.is_published ?? true,
     images: images.length ? images : ['https://via.placeholder.com/600x600?text=Glow+%26+Bloom'],
     price: Number(row.price || 0), original_price: Number(row.price || 0), currency: row.currency || 'PKR',
     prices: { [row.currency === 'SAR' ? 'SA' : row.currency === 'USD' ? 'AE' : 'PK']: Number(row.price || 0) },
