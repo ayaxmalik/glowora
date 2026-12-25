@@ -215,9 +215,9 @@
   <div class="modal-backdrop" id="marketModal">
     <div class="modal">
       <h3>Market</h3>
-      <div class="field"><label>Code (e.g. QA)</label><input id="mkCode"/></div>
+      <input type="hidden" id="mkOriginalCode"/><div class="field"><label>Market Code (e.g. QA)</label><input id="mkCode" maxlength="3" placeholder="PK" required/></div>
       <div class="field"><label>Name</label><input id="mkName"/></div>
-      <div class="field"><label>Currency</label><input id="mkCurrency"/></div>
+      <div class="field"><label>Currency Code (e.g. PKR, SAR, AED)</label><input id="mkCurrency" maxlength="3" placeholder="PKR" required/></div><div class="field"><label>Currency Symbol</label><input id="mkSymbol" maxlength="8" placeholder="Rs"/></div>
       <div class="field"><label>Shipping Charge</label><input type="number" id="mkShipping"/></div>
       <div style="display:flex;gap:14px;margin:8px 0">
         <label><input type="checkbox" id="mkActive" checked/> Active</label>
@@ -238,7 +238,7 @@
   <script src="js/products.js?v=20261225-5"></script>
   <script src="js/categories.js?v=20261224-3"></script>
   <script src="js/orders.js?v=20261225-4"></script>
-  <script src="js/markets.js?v=20261224-3"></script>
+  <script src="js/markets.js?v=20261225-6"></script>
   <script src="js/settings.js?v=20261225-1"></script>
   <script>
     document.getElementById('adminEmail').textContent = localStorage.getItem('gb_admin_email') || 'Admin';
