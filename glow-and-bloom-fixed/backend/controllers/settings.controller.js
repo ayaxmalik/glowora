@@ -4,7 +4,11 @@ const env = require('../config/env');
 const { supabase, hasSupabase } = require('../config/supabase');
 
 exports.markets = asyncHandler(async (_req, res) => {
-  res.json({ success: true, data: store.MARKETS });
+  if (!hasSupabase) return res.json({ success:true, data:store.MARKETS });
+  const {data,error}=await supabase.from('store_settings').select('market_config').eq('id',1).maybeSingle();
+  if(error) throw error;
+  const markets=Array.isArray(data?.market_config)&&data.market_config.length?data.market_config:store.MARKETS;
+  res.json({success:true,data:markets.filter(m=>m.active!==false).map(m=>({...m,currency:m.currency_code||m.currency,shipping:m.shipping_charge??m.shipping??0}))});
 });
 
 exports.bank = asyncHandler(async (_req, res) => {
