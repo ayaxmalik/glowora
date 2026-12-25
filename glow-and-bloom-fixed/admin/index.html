@@ -157,6 +157,13 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
             <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="storeMaintenance"/> Maintenance mode</label>
             <button class="btn btn-primary" onclick="saveStore()">Save Store Settings</button>
           </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Tracking &amp; Ads</h3></div>
+            <p class="muted" style="margin-bottom:12px">Meta Pixel ID ko yahan se change karein. Changes website par apply honge.</p>
+            <div class="field"><label>Meta / Facebook Pixel ID</label><input id="metaPixelId" inputmode="numeric" placeholder="Enter Pixel ID"/></div>
+            <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="metaPixelEnabled"/> Enable Meta Pixel</label>
+            <button class="btn btn-primary" onclick="saveStore()">Save Tracking Settings</button>
+          </div>
         </div>
       </section>
     </main>
@@ -170,7 +177,7 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
       <div class="field"><label>Name *</label><input id="prodName"/></div>
       <div class="field"><label>SKU *</label><input id="prodSku"/></div>
       <div class="field"><label>Category</label><select id="prodCategory"></select></div>
-      <div class="field"><label>Upload Product Images (max 12, 5 MB each)</label><input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple/><small class="muted">Multiple photos select karein.</small><div id="prodImagePreviewWrap" class="product-image-preview" hidden></div></div><div class="field"><label>Image URLs (one URL per line)</label><textarea id="prodImage" rows="3" placeholder="https://image-1.jpg&#10;https://image-2.jpg"></textarea></div><div class="field"><label>Product Video (MP4, WEBM, MOV — max 50 MB)</label><input id="prodVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"/></div><div class="field"><label>Or Video URL (optional)</label><input id="prodVideo" type="url" placeholder="https://..."/></div>
+      <div class="field"><label>Upload Product Images (max 12, 5 MB each)</label><input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple/><small class="muted">Multiple photos select karein.</small><div id="prodImagePreviewWrap" class="product-image-preview" hidden></div></div><div class="field"><label>Image URLs (one URL per line)</label><textarea id="prodImage" rows="3" placeholder="https://image-1.jpg&#10;https://image-2.jpg"></textarea></div><div class="field"><label>Product Video URLs (one URL per line)</label><textarea id="prodVideos" rows="3" placeholder="https://video-1.mp4&#10;https://video-2.mp4"></textarea><small class="muted">Multiple MP4 / WEBM / MOV links add kar sakte hain.</small></div><div class="field"><label>Upload Product Videos (max 3, 20 MB each)</label><input id="prodVideoFiles" type="file" accept="video/mp4,video/webm,video/quicktime" multiple/><small class="muted">Mobile gallery ya computer se multiple videos select karein.</small><div id="prodVideoPreviewWrap" class="product-image-preview" hidden></div></div>
       <div class="field"><label>Short Description</label><input id="prodShort"/></div>
       <div class="field"><label>Description</label><textarea id="prodDesc" rows="3"></textarea></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -245,11 +252,11 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
   <script src="js/api.js?v=20261224-3"></script>
   <script src="js/ui.js?v=20261224-3"></script>
   <script src="js/dashboard.js?v=20261224-3"></script>
-  <script src="js/products.js?v=20261225-2"></script>
+  <script src="js/products.js?v=20261225-3"></script>
   <script src="js/categories.js?v=20261224-3"></script>
   <script src="js/orders.js?v=20261224-3"></script>
   <script src="js/markets.js?v=20261224-3"></script>
-  <script src="js/settings.js?v=20261224-3"></script>
+  <script src="js/settings.js?v=20261225-1"></script>
   <script>
     document.getElementById('adminEmail').textContent = localStorage.getItem('gb_admin_email') || 'Admin';
     const VIEW_TITLES = { dashboard:'Dashboard', products:'Products', categories:'Categories', orders:'Orders', markets:'Markets & Currency', settings:'Settings' };
