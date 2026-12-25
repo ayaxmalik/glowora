@@ -33,8 +33,8 @@
             <h4>${it.product.name}</h4>
             <small class="muted">${it.product.sku}</small>
             <div class="price-row" style="margin-top:6px">
-              <span class="price">${Currency.format(price)}</span>
-              ${old ? `<span class="old-price">${Currency.format(old)}</span>` : ''}
+              <span class="price">${Currency.format(price, it.product.currency || Currency.getCurrency())}</span>
+              ${old ? `<span class="old-price">${Currency.format(old, it.product.currency || Currency.getCurrency())}</span>` : ''}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
@@ -49,8 +49,10 @@
         wrap.appendChild(el);
       });
       const s = Cart.subtotal();
-      document.getElementById('sub').textContent = Currency.format(s);
-      document.getElementById('tot').textContent = Currency.format(s);
+      const currencies = [...new Set(items.map(it => it.product.currency || Currency.getCurrency()))];
+      const totalText = currencies.length > 1 ? 'Multiple currencies' : Currency.format(s, currencies[0]);
+      document.getElementById('sub').textContent = totalText;
+      document.getElementById('tot').textContent = totalText;
       Cart.updateBadges();
     }
     document.addEventListener('cartchange', render);
