@@ -44,6 +44,7 @@
   <script>
     (async () => { await (window.CatalogReady || Promise.resolve()); Currency.init(); Cart.updateBadges();
     fetch('/api/settings/bank').then(r=>r.json()).then(j=>{ const b=j.data||{}; const box=document.getElementById('bankInfo'); const details=b.bank_details||b; const fields=[['Bank Name',details.bank_name],['Account Holder',details.account_holder],['Account Number',details.account_number],['IBAN',details.iban]]; box.innerHTML=fields.filter(x=>x[1]).map(x=>`<p>${x[0]}: <b>${String(x[1]).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b></p>`).join('') || '<p class="muted">Bank transfer details are not configured. Please choose Cash on Delivery.</p>'; }).catch(()=>{});
+    const items = Cart.getItems();
     const co = document.getElementById('coCountry');
     MARKETS.forEach(m => { const o = document.createElement('option'); o.value = m.code; o.textContent = m.name; co.appendChild(o); });
     const itemCurrencies = [...new Set(items.map(it => it.product.currency || 'PKR'))];
@@ -51,7 +52,6 @@
     const currencyMarket = ({ PKR:'PK', SAR:'SA', USD:'AE' })[itemCurrencies[0]] || 'PK';
     co.value = currencyMarket;
 
-    const items = Cart.getItems();
     if (!items.length) { alert('Your cart is empty.'); location.href = 'cart.html'; }
     document.getElementById('orderItems').innerHTML = items.map(it =>
       `<div class="summary-row"><span>${it.product.name} ×${it.qty}</span><span>${Currency.format(Currency.priceFor(it.product) * it.qty, it.product.currency || Currency.getCurrency())}</span></div>`
