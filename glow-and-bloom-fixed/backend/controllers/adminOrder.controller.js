@@ -24,6 +24,22 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, data: order });
 });
 
+exports.remove = asyncHandler(async(req,res)=>{
+  const order=await orderService.getByOrderNumber(req.params.orderNumber);
+  if(!order)return res.status(404).json({success:false,error:'Order not found'});
+  const status=String(order.status||'').toLowerCase();
+  if(!['shipped','delivered'].includes(status))return res.status(409).json({success:false,error:'Sirf Shipped ya Delivered orders delete kiye ja sakte hain.'});
+  if(!hasSupabase){const index=store.orders.findIndex(x=>x.order_number===req.params.orderNumber);if(index>=0)store.orders.splice(index,1);return res.json({success:true,data:{deleted:true,proofFilesRemoved:true}});}
+  const {data:proofs,error:proofError}=await supabase.from('payment_proofs').select('receipt_url').eq('order_id',order.id);
+  if(proofError)throw proofError;
+  const {error}=await supabase.from('orders').delete().eq('id',order.id);
+  if(error)throw error;
+  let proofFilesRemoved=true;
+  const paths=(proofs||[]).map(x=>x.receipt_url).filter(x=>typeof x==='string'&&x&&!/^https?:\\/\\//i.test(x));
+  if(paths.length){const bucket=process.env.SUPABASE_PAYMENT_BUCKET||'payment-proofs';const removed=await supabase.storage.from(bucket).remove([...new Set(paths)]);if(removed.error){proofFilesRemoved=false;console.warn('[admin] payment proof cleanup failed',removed.error.message);}}
+  await logAdminAction(req.admin.id,'delete_shipped_order','orders',order.id,{proof_files_removed:proofFilesRemoved});
+  res.json({success:true,data:{deleted:true,proofFilesRemoved}});
+});
 exports.updatePaymentStatus = asyncHandler(async(req,res)=>{
  const {payment_status}=req.body;const mapped=({awaiting_verification:'pending_verification',verified:'paid',rejected:'rejected',unpaid:'unpaid'})[payment_status];
  if(!mapped)return res.status(400).json({success:false,error:'Invalid payment_status'});
