@@ -28,7 +28,9 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
     const id = new URLSearchParams(location.search).get('id');
     const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
     if (!p) { document.getElementById('productWrap').innerHTML = '<p class="muted">This product is not available in the selected market.</p>'; return; }
-    const imageList = (Array.isArray(p.images) ? p.images : []).filter(Boolean);\n    if (!imageList.length) imageList.push('https://via.placeholder.com/600x600?text=Glow+%26+Bloom');\n    const price = Currency.priceFor(p);
+    const imageList = (Array.isArray(p.images) ? p.images : []).filter(Boolean);
+    if (!imageList.length) imageList.push('https://via.placeholder.com/600x600?text=Glow+%26+Bloom');
+    const price = Currency.priceFor(p);
     const old = p.discount ? Math.round(price / (1 - p.discount / 100)) : 0;
     document.title = `${p.name} — Glow & Bloom`;
     const wrap = document.getElementById('productWrap');
