@@ -54,7 +54,7 @@
   const title=document.createElement('h3');title.textContent=videoList.length>1?'Product Video '+(i+1):'Product Video';block.appendChild(title);
   let embedUrl='';
   try{
-    const u=new URL(src),host=u.hostname.replace(/^www\\./,'');
+    const u=new URL(src),host=u.hostname.replace('www.','');
     if(host==='youtu.be'){embedUrl='https://www.youtube-nocookie.com/embed/'+u.pathname.split('/').filter(Boolean)[0];}
     else if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
       const parts=u.pathname.split('/').filter(Boolean),id=u.searchParams.get('v')||((parts[0]==='embed'||parts[0]==='shorts')?parts[1]:null);
