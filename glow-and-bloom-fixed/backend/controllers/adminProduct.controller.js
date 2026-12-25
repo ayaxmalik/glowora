@@ -113,8 +113,6 @@ exports.uploadVideos=asyncHandler(async(req,res)=>{
 // Backwards-compatible single-video endpoint.
 exports.uploadVideo=asyncHandler(async(req,res)=>{
   req.files=req.file?[req.file]:[];
-  const original=req.res;
-  const urls=[];
   if(!hasSupabase)return res.status(503).json({success:false,error:'Video storage unavailable'});
   if(!req.file)return res.status(400).json({success:false,error:'Video file select karein.'});
   const ext={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[req.file.mimetype];
