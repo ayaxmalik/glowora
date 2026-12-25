@@ -1,7 +1,7 @@
 const { query } = require('express-validator');
 
 const listProductsValidator = [
-  query('market').optional().isIn(['PK', 'SA', 'AE']),
+  query('market').optional().isIn(['PK', 'SA', 'AE', 'ALL']),
   query('category').optional().isString(),
   query('search').optional().isString().isLength({ max: 100 }),
   query('sort').optional().isIn(['new', 'popular', 'low', 'high']),
