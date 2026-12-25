@@ -270,3 +270,5 @@ button{font-family:inherit;cursor:pointer;border:none}
 
 .product-details-link{color:var(--purple-3);font-size:.8rem;font-weight:650;display:inline-flex;align-items:center;gap:4px;padding-top:4px}
 .product-details-link:hover{color:#fff}
+
+.product-video-item{display:grid;gap:8px}.product-video-list iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#090611}
