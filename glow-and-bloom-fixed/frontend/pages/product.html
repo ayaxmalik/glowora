@@ -28,13 +28,13 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
     const id = new URLSearchParams(location.search).get('id');
     const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
     if (!p) { document.getElementById('productWrap').innerHTML = '<p class="muted">This product is not available in the selected market.</p>'; return; }
-    const price = Currency.priceFor(p);
+    const imageList = (Array.isArray(p.images) ? p.images : []).filter(Boolean);\n    if (!imageList.length) imageList.push('https://via.placeholder.com/600x600?text=Glow+%26+Bloom');\n    const price = Currency.priceFor(p);
     const old = p.discount ? Math.round(price / (1 - p.discount / 100)) : 0;
     document.title = `${p.name} — Glow & Bloom`;
     const wrap = document.getElementById('productWrap');
     wrap.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px" class="pd-grid">
-        <div class="product-thumb" style="border-radius:16px;overflow:hidden"><img src="${p.images[0]}" alt="${p.name}"></div>
+        <div><div class="product-thumb" style="border-radius:16px;overflow:hidden;position:relative"><img id="productMainImage" src="${imageList[0]}" alt="${p.name}" style="width:100%;display:block"><button id="productPrev" type="button" aria-label="Previous image" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:38px;height:38px;background:#fff;font-size:24px;cursor:pointer">‹</button><button id="productNext" type="button" aria-label="Next image" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:38px;height:38px;background:#fff;font-size:24px;cursor:pointer">›</button><span id="productImageCount" style="position:absolute;bottom:10px;right:12px;background:#fff;padding:4px 9px;border-radius:12px;font-size:12px">1 / ${imageList.length}</span></div><div id="productThumbnails" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>${p.video_url ? '<div style="margin-top:16px"><h3 style="margin-bottom:8px">Product Video</h3><video src="'+p.video_url+'" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:12px;background:#111"></video></div>' : ''}</div>
         <div>
           <span class="pill">${p.sku}</span>
           <h1 style="font-family:'Playfair Display',serif;font-size:2rem;margin:8px 0">${p.name}</h1>
@@ -55,6 +55,15 @@ src="https://www.facebook.com/tr?id=1702256194940170&ev=PageView&noscript=1"
           </div>
         </div>
       </div>`;
+    let imageIndex=0;
+    const mainImage=document.getElementById('productMainImage');
+    const imageCount=document.getElementById('productImageCount');
+    const thumbs=document.getElementById('productThumbnails');
+    const showImage=next=>{imageIndex=(next+imageList.length)%imageList.length;mainImage.src=imageList[imageIndex];imageCount.textContent=(imageIndex+1)+' / '+imageList.length;thumbs.querySelectorAll('button').forEach((b,i)=>b.style.outline=i===imageIndex?'2px solid #9b6b83':'none');};
+    imageList.forEach((src,i)=>{const b=document.createElement('button');b.type='button';b.style.cssText='border:0;padding:0;background:none;border-radius:8px;overflow:hidden;cursor:pointer';b.innerHTML='<img src="'+src+'" alt="Product image '+(i+1)+'" style="width:64px;height:64px;object-fit:cover;display:block">';b.onclick=()=>showImage(i);thumbs.appendChild(b);});
+    document.getElementById('productPrev').onclick=()=>showImage(imageIndex-1);
+    document.getElementById('productNext').onclick=()=>showImage(imageIndex+1);
+    if(imageList.length<2){document.getElementById('productPrev').hidden=true;document.getElementById('productNext').hidden=true;imageCount.hidden=true;}
     let qty = 1;
     const qv = document.getElementById('qtyVal');
     document.getElementById('inc').onclick = () => { qty = Math.min(qty + 1, p.stock); qv.textContent = qty; };
