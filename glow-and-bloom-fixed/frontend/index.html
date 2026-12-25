@@ -13,11 +13,6 @@
   <div class="topbar">
     <div class="container topbar-inner">
       <span>✨ Free delivery on orders over SAR 200 / PKR 10,000 / AED 200</span>
-      <div class="market-selector">
-        <label for="countrySelect">Deliver to:</label>
-        <select id="countrySelect"></select>
-        <select id="currencySelect"></select>
-      </div>
     </div>
   </div>
 
@@ -56,7 +51,7 @@
   <!-- Hero Slider -->
   <section class="hero">
     <div class="hero-slider" id="heroSlider">
-      <div class="hero-slide active" style="background-image:linear-gradient(120deg,#1a0b2e 0%,#3b1a6b 60%,#7b2ff7 100%)">
+      <div class="hero-slide active" style="background-image:linear-gradient(90deg,rgba(8,4,22,.94) 0%,rgba(8,4,22,.72) 48%,rgba(8,4,22,.16) 100%),url('https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1800&q=85')">
         <div class="container hero-content">
           <span class="pill">✨ New Season</span>
           <h1>Premium Beauty <span class="grad">Glow & Bloom</span></h1>
@@ -64,7 +59,7 @@
           <a href="pages/products.html" class="btn btn-primary">Shop Now →</a>
         </div>
       </div>
-      <div class="hero-slide" style="background-image:linear-gradient(120deg,#2a0f4a 0%,#6a1fb8 60%,#b06bff 100%)">
+      <div class="hero-slide" style="background-image:linear-gradient(90deg,rgba(8,4,22,.94) 0%,rgba(8,4,22,.68) 48%,rgba(8,4,22,.14) 100%),url('https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1800&q=85')">
         <div class="container hero-content">
           <span class="pill">🔥 Best Deals</span>
           <h1>Up to <span class="grad">40% Off</span> Luxury Fragrances</h1>
@@ -72,7 +67,7 @@
           <a href="pages/products.html?category=fragrances" class="btn btn-primary">Explore →</a>
         </div>
       </div>
-      <div class="hero-slide" style="background-image:linear-gradient(120deg,#1b0f3b 0%,#4b1d9c 60%,#9a5cff 100%)">
+      <div class="hero-slide" style="background-image:linear-gradient(90deg,rgba(8,4,22,.94) 0%,rgba(8,4,22,.68) 48%,rgba(8,4,22,.14) 100%),url('https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=1800&q=85')">
         <div class="container hero-content">
           <span class="pill">🌿 Clean Beauty</span>
           <h1>Skincare That <span class="grad">Loves You Back</span></h1>
@@ -94,47 +89,27 @@
     </div>
   </section>
 
-  <!-- Categories -->
-  <section class="section">
+  <!-- All products and filters -->
+  <section class="section shop-section" id="shop">
     <div class="container">
-      <div class="section-head">
-        <h2>Shop by Category</h2>
-        <a href="pages/categories.html" class="link">View All →</a>
+      <div class="section-head shop-section-head">
+        <div><span class="pill">Find your favourites</span><h2>Shop All Products</h2><p class="muted">Explore our complete collection in one place.</p></div>
+        <div class="market-selector market-selector-inline">
+          <label for="countrySelect">Deliver to</label>
+          <select id="countrySelect" aria-label="Delivery country"></select>
+          <select id="currencySelect" aria-label="Currency"></select>
+        </div>
       </div>
-      <div class="category-grid" id="categoryGrid"></div>
-    </div>
-  </section>
-
-  <!-- Featured Products -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2>Featured Products</h2>
-        <a href="pages/products.html" class="link">View All →</a>
+      <div class="shop-toolbar">
+        <div class="shop-filter-row" id="productFilters" aria-label="Product filters">
+          <button type="button" class="shop-filter active" data-shop-filter="all">All Products</button>
+          <button type="button" class="shop-filter" data-shop-filter="featured">Featured</button>
+          <button type="button" class="shop-filter" data-shop-filter="new">New Arrivals</button>
+          <button type="button" class="shop-filter" data-shop-filter="best">Best Sellers</button>
+        </div>
+        <div class="category-chips" id="categoryGrid" aria-label="Shop by category"></div>
       </div>
-      <div class="product-grid" id="featuredGrid"></div>
-    </div>
-  </section>
-
-  <!-- New Arrivals -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2>New Arrivals</h2>
-        <a href="pages/products.html?sort=new" class="link">View All →</a>
-      </div>
-      <div class="product-grid" id="newGrid"></div>
-    </div>
-  </section>
-
-  <!-- Best Sellers -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2>Best Sellers</h2>
-        <a href="pages/products.html?sort=popular" class="link">View All →</a>
-      </div>
-      <div class="product-grid" id="bestGrid"></div>
+      <div class="product-grid" id="allProductsGrid" aria-live="polite"></div>
     </div>
   </section>
 
