@@ -267,3 +267,6 @@ button{font-family:inherit;cursor:pointer;border:none}
   .product-body h4{font-size:.82rem}
   .product-body .sku{font-size:.65rem}
 }
+
+.product-details-link{color:var(--purple-3);font-size:.8rem;font-weight:650;display:inline-flex;align-items:center;gap:4px;padding-top:4px}
+.product-details-link:hover{color:#fff}
