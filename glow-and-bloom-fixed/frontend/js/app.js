@@ -136,12 +136,13 @@ function productCard(p) {
       <button class="wish-btn ${wished ? 'active' : ''}" data-wish="${p.id}">♥</button>
     </div>
     <div class="product-body">
-      <h4>${p.name}</h4>
+      <h4><a class="product-details-link" href="/pages/product.html?id=${encodeURIComponent(p.id)}">${p.name}</a></h4>
       <span class="sku">${p.sku}</span>
       <div class="price-row">
         <span class="price">${Currency.format(price)}</span>
         ${old ? `<span class="old-price">${Currency.format(old)}</span>` : ''}
       </div>
+      <a class="product-details-link" href="/pages/product.html?id=${encodeURIComponent(p.id)}">View Details →</a>
       <button class="add-btn" data-add="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
         ${p.stock <= 0 ? 'Out of Stock' : '🛒 Add to Cart'}
       </button>
