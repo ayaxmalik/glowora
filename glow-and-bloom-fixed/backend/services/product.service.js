@@ -23,7 +23,7 @@ function mapRow(row) {
 async function list({market='PK',category,search,sort,featured,best,isNew,limit}={}) {
   if(!hasSupabase)return listFallback({market,category,search,sort,featured,best,isNew,limit});
   const currency=market==='SA'?'SAR':market==='AE'?'USD':'PKR';
-  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('is_published',true).eq('currency',currency);
+  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('is_published',true);\n  if(market!=='ALL')q=q.eq('currency',currency);
   if(category){
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(category);
     if(uuid)q=q.eq('category_id',category);
@@ -42,14 +42,14 @@ async function list({market='PK',category,search,sort,featured,best,isNew,limit}
 async function getById(id,market='PK'){
   if(!hasSupabase)return getByIdFallback(id,market);
   const currency=market==='SA'?'SAR':market==='AE'?'USD':'PKR';
-  const {data,error}=await supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('id',id).eq('currency',currency).maybeSingle();
+  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('id',id);\n  if(market!=='ALL')q=q.eq('currency',currency);\n  const {data,error}=await q.maybeSingle();
   if(error)throw error;return data?mapRow(data):null;
 }
 function listFallback({market='PK',category,search,sort,featured,best,isNew,limit}={}){
   let rows=store.PRODUCTS.slice();if(category)rows=rows.filter(p=>p.category_id===category||p.category===category);
   if(featured)rows=rows.filter(p=>p.featured);if(best)rows=rows.filter(p=>p.best_seller);if(isNew)rows=rows.filter(p=>p.is_new);
   if(search){const s=search.toLowerCase();rows=rows.filter(p=>p.name.toLowerCase().includes(s)||String(p.sku||'').toLowerCase().includes(s));}
-  rows=rows.map(p=>({...p,price:p.prices?.[market]??p.price??0,images:p.images||[],videos:p.videos|| (p.video_url?[p.video_url]:[])}));
+  rows=rows.map(p=>({...p,price:market==='ALL'?(p.price??p.prices?.PK??0):(p.prices?.[market]??p.price??0),images:p.images||[],videos:p.videos|| (p.video_url?[p.video_url]:[])}));
   if(sort==='low')rows.sort((a,b)=>a.price-b.price);if(sort==='high')rows.sort((a,b)=>b.price-a.price);if(limit)rows=rows.slice(0,limit);return rows;
 }
 function getByIdFallback(id,market='PK'){const p=store.PRODUCTS.find(x=>x.id===id);return p?{...p,price:p.prices?.[market]??p.price??0}:null;}
