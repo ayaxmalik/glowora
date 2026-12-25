@@ -100,4 +100,4 @@ async function saveProduct(){
   finally{if(button){button.disabled=false;button.textContent=originalLabel;}}
 }
 window.saveProduct=saveProduct;
-async function deleteProduct(id){if(!confirm('Delete this product?'))return;try{await API.del('/admin/products/'+id);UI.toast('Archived');loadProducts();}catch(e){UI.toast(e.message,'error');}}
+async function deleteProduct(id){const p=PRODUCTS_CACHE.find(x=>x.id===id);if(!confirm('Permanently delete '+(p?.name||'this product')+'? It will be removed from the database and its uploaded media will be cleaned up. Existing order history will keep its saved item details.'))return;try{await API.del('/admin/products/'+id);UI.toast('Product permanently deleted');await loadProducts();}catch(e){UI.toast(e.message,'error');}}
