@@ -16,7 +16,7 @@ const Currency = (() => {
     localStorage.setItem('gb_currency', state.currency);
     currencySel.disabled = true;
 
-    MARKETS.forEach(m => {
+    const allOption = document.createElement('option');\n    allOption.value = 'ALL'; allOption.textContent = 'All Countries'; countrySel.appendChild(allOption);\n    MARKETS.forEach(m => {
       const o = document.createElement('option');
       o.value = m.code; o.textContent = m.name; countrySel.appendChild(o);
       const c = document.createElement('option');
