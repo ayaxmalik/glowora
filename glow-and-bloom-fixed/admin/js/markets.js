@@ -22,6 +22,7 @@ async function loadMarkets() {
 }
 function resetMarketForm() {
   ['mkCode','mkOriginalCode','mkName','mkCurrency','mkSymbol','mkShipping'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('mkCode').disabled=false;
   document.getElementById('mkActive').checked=true;
   document.getElementById('mkDefault').checked=false;
 }
@@ -29,6 +30,7 @@ function editMarket(m) {
   if(!m) return;
   document.getElementById('mkCode').value=m.code||'';
   document.getElementById('mkOriginalCode').value=m.code||'';
+  document.getElementById('mkCode').disabled=true;
   document.getElementById('mkName').value=m.name||'';
   document.getElementById('mkCurrency').value=m.currency_code||m.currency||'';
   document.getElementById('mkSymbol').value=m.symbol||m.currency_code||m.currency||'';
