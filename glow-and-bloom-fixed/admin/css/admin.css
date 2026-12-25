@@ -168,3 +168,15 @@ button:focus-visible,.side-link:focus-visible,.qa:focus-visible{outline:2px soli
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .quick-actions{grid-template-columns:1fr 1fr}
 }
+
+
+@media(max-width:720px){
+  .topbar-actions{flex-wrap:wrap}
+  .panel-head{align-items:flex-start}
+  .panel-head>*{max-width:100%}
+  .modal{overflow-x:hidden}
+  .modal .table-wrap{overflow-x:auto}
+  .btn{touch-action:manipulation}
+  .field{min-width:0;width:100%}
+  .field input,.field select,.field textarea{width:100%;max-width:100%}
+}
