@@ -67,7 +67,8 @@ window.loadCatalogForMarket = async (market) => {
         desc: p.description || p.short_description || '', short: p.short_description || '',
         isNew: !!p.is_new, bestSeller: !!p.best_seller,
         prices: p.prices || { PK: Number(p.price || 0), SA: Number(p.price || 0), AE: Number(p.price || 0) },
-        images: Array.isArray(p.images) && p.images.length ? p.images : ['https://via.placeholder.com/600x600?text=Glow+%26+Bloom']
+        images: Array.isArray(p.images) && p.images.length ? p.images : ['https://via.placeholder.com/600x600?text=Glow+%26+Bloom'],
+        videos: Array.isArray(p.videos) ? p.videos : (p.video_url ? [p.video_url] : [])
       }));
     }
     if (cr.ok) {
