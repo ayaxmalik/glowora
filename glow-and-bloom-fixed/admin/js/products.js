@@ -24,16 +24,22 @@ function openProductModal(existing=null){
 }
 async function editProduct(id){const p=PRODUCTS_CACHE.find(x=>x.id===id);if(p)openProductModal(p);}
 async function saveProduct(){
+ const button=document.getElementById('saveProductBtn');
+ if(button?.disabled)return;
+ const originalLabel=button?.textContent||'Save Product';
+ if(button){button.disabled=true;button.textContent='Saving...';}
+ try {
  const id=document.getElementById('prodId').value;
  const payload={name:document.getElementById('prodName').value.trim(),sku:document.getElementById('prodSku').value.trim(),slug:document.getElementById('prodName').value.toLowerCase().replace(/\s+/g,'-'),category_id:document.getElementById('prodCategory').value||null,stock:Number(document.getElementById('prodStock').value),discount_percent:Number(document.getElementById('prodDiscount').value),description:document.getElementById('prodDesc').value,short_description:document.getElementById('prodShort').value,images:document.getElementById('prodImage').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),video_url:document.getElementById('prodVideo').value.trim()||null,featured:document.getElementById('prodFeatured').checked,is_new:document.getElementById('prodNew').checked,best_seller:document.getElementById('prodBest').checked,active:document.getElementById('prodActive').checked,price:Number(document.getElementById('prodPrice').value),currency:document.getElementById('prodCurrency').value};
- if(!payload.name)return UI.toast('Product name zaroor likhein.','error');if(!payload.sku)return UI.toast('Product SKU zaroor likhein.','error');if(!Number.isFinite(payload.price)||payload.price<=0)return UI.toast('Valid product price enter karein.','error');if(!Number.isFinite(payload.stock)||payload.stock<0)return UI.toast('Valid stock quantity enter karein.','error');
- try{
+ if(!payload.name)throw new Error('Product name zaroor likhein.');if(!payload.sku)throw new Error('Product SKU zaroor likhein.');if(!Number.isFinite(payload.price)||payload.price<=0)throw new Error('Valid product price enter karein.');if(!Number.isFinite(payload.stock)||payload.stock<0)throw new Error('Valid stock quantity enter karein.');
   const files=Array.from(document.getElementById('prodImageFile').files||[]);
   if(files.length){const form=new FormData();files.forEach(file=>form.append('images',file));const result=await API.post('/admin/products/upload-images',form);payload.images=payload.images.concat(result.data.urls||[]);}
   const video=document.getElementById('prodVideoFile').files[0];
   if(video){const form=new FormData();form.append('video',video);const result=await API.post('/admin/products/upload-video',form);payload.video_url=result.data.url;}
   if(id)await API.put('/admin/products/'+id,payload);else await API.post('/admin/products',payload);
   await loadProducts();UI.closeModal('productModal');document.getElementById('prodImageFile').value='';document.getElementById('prodVideoFile').value='';setProductImagePreview([]);UI.toast('Product saved ✓');
- }catch(e){UI.toast(e.message,'error');}
+ }catch(e){UI.toast(e.message||'Product save nahi ho saka. Dobara try karein.','error');}
+ finally {if(button){button.disabled=false;button.textContent=originalLabel;}}
 }
+window.saveProduct=saveProduct;
 async function deleteProduct(id){if(!confirm('Delete this product?'))return;try{await API.del('/admin/products/'+id);UI.toast('Deleted');loadProducts();}catch(e){UI.toast(e.message,'error');}}
