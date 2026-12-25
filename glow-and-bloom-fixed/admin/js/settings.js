@@ -14,6 +14,8 @@ async function loadSettings() {
     document.getElementById('storeEmail').value = st.contact_email || '';
     document.getElementById('storePhone').value = st.contact_phone || '';
     document.getElementById('storeMaintenance').checked = !!st.maintenance_mode;
+    document.getElementById('metaPixelId').value = st.meta_pixel_id || '';
+    document.getElementById('metaPixelEnabled').checked = !!st.meta_pixel_enabled;
   } catch (e) { console.warn(e); }
 }
 async function saveBank() {
@@ -36,6 +38,8 @@ async function saveStore() {
       contact_email: document.getElementById('storeEmail').value,
       contact_phone: document.getElementById('storePhone').value,
       maintenance_mode: document.getElementById('storeMaintenance').checked,
+      meta_pixel_id: document.getElementById('metaPixelId').value.trim(),
+      meta_pixel_enabled: document.getElementById('metaPixelEnabled').checked,
     });
     UI.toast('Store settings saved ✓');
   } catch (e) { UI.toast(e.message, 'error'); }
