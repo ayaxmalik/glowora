@@ -73,12 +73,42 @@ exports.update=asyncHandler(async(req,res)=>{
   await logAdminAction(req.admin.id,'update_product','products',req.params.id,{});
   res.json({success:true,data});
 });
+async function removeOwnedMedia(urls){
+  const groups=new Map();
+  const buckets=[process.env.SUPABASE_PRODUCT_BUCKET||'product-images','product-videos'];
+  for(const raw of urls){
+    try{
+      const u=new URL(raw), base=new URL(process.env.SUPABASE_URL);
+      if(u.hostname!==base.hostname)continue;
+      for(const bucket of buckets){
+        const marker='/storage/v1/object/public/'+bucket+'/';
+        const at=u.pathname.indexOf(marker);
+        if(at<0)continue;
+        const key=decodeURIComponent(u.pathname.slice(at+marker.length));
+        if(key){if(!groups.has(bucket))groups.set(bucket,[]);groups.get(bucket).push(key);}
+        break;
+      }
+    }catch(_){}
+  }
+  for(const [bucket,keys] of groups){
+    const unique=[...new Set(keys)];
+    if(unique.length){const result=await supabase.storage.from(bucket).remove(unique);if(result.error)console.warn('[admin] product media cleanup failed',bucket,result.error.message);}
+  }
+}
 exports.remove=asyncHandler(async(req,res)=>{
   if(!hasSupabase)return res.status(503).json({success:false,error:'Database unavailable'});
-  const {error}=await supabase.from('products').update({is_published:false}).eq('id',req.params.id);
+  const {data:product,error:findError}=await supabase.from('products').select('id,video_url').eq('id',req.params.id).maybeSingle();
+  if(findError)throw findError;
+  if(!product)return res.status(404).json({success:false,error:'Product not found'});
+  const {data:media,error:mediaError}=await supabase.from('product_images').select('image_url').eq('product_id',product.id);
+  if(mediaError)throw mediaError;
+  const urls=[...(media||[]).map(x=>x.image_url),product.video_url].filter(Boolean);
+  // DB foreign keys keep historical order item names/prices while setting product_id to NULL.
+  const {error}=await supabase.from('products').delete().eq('id',product.id);
   if(error)throw error;
-  await logAdminAction(req.admin.id,'archive_product','products',req.params.id,{});
-  res.json({success:true});
+  await removeOwnedMedia(urls);
+  await logAdminAction(req.admin.id,'delete_product_permanently','products',product.id,{media_count:urls.length});
+  res.json({success:true,data:{deleted:true}});
 });
 exports.uploadImages=asyncHandler(async(req,res)=>{
   if(!hasSupabase)return res.status(503).json({success:false,error:'Image storage unavailable'});
