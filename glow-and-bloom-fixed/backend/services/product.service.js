@@ -23,7 +23,8 @@ function mapRow(row) {
 async function list({market='PK',category,search,sort,featured,best,isNew,limit}={}) {
   if(!hasSupabase)return listFallback({market,category,search,sort,featured,best,isNew,limit});
   const currency=market==='SA'?'SAR':market==='AE'?'USD':'PKR';
-  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('is_published',true);\n  if(market!=='ALL')q=q.eq('currency',currency);
+  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('is_published',true);
+  if(market!=='ALL')q=q.eq('currency',currency);
   if(category){
     const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(category);
     if(uuid)q=q.eq('category_id',category);
@@ -42,7 +43,9 @@ async function list({market='PK',category,search,sort,featured,best,isNew,limit}
 async function getById(id,market='PK'){
   if(!hasSupabase)return getByIdFallback(id,market);
   const currency=market==='SA'?'SAR':market==='AE'?'USD':'PKR';
-  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('id',id);\n  if(market!=='ALL')q=q.eq('currency',currency);\n  const {data,error}=await q.maybeSingle();
+  let q=supabase.from('products').select('*, categories(slug,name), product_images(image_url,sort_order,media_type)').eq('id',id);
+  if(market!=='ALL')q=q.eq('currency',currency);
+  const {data,error}=await q.maybeSingle();
   if(error)throw error;return data?mapRow(data):null;
 }
 function listFallback({market='PK',category,search,sort,featured,best,isNew,limit}={}){
