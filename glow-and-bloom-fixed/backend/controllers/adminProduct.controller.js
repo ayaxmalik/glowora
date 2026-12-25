@@ -75,6 +75,7 @@ exports.update=asyncHandler(async(req,res)=>{
 });
 async function removeOwnedMedia(urls){
   const groups=new Map();
+  let complete=true;
   const buckets=[process.env.SUPABASE_PRODUCT_BUCKET||'product-images','product-videos'];
   for(const raw of urls){
     try{
@@ -92,8 +93,9 @@ async function removeOwnedMedia(urls){
   }
   for(const [bucket,keys] of groups){
     const unique=[...new Set(keys)];
-    if(unique.length){const result=await supabase.storage.from(bucket).remove(unique);if(result.error)console.warn('[admin] product media cleanup failed',bucket,result.error.message);}
+    if(unique.length){const result=await supabase.storage.from(bucket).remove(unique);if(result.error){complete=false;console.warn('[admin] product media cleanup failed',bucket,result.error.message);}}
   }
+  return complete;
 }
 exports.remove=asyncHandler(async(req,res)=>{
   if(!hasSupabase)return res.status(503).json({success:false,error:'Database unavailable'});
@@ -106,9 +108,9 @@ exports.remove=asyncHandler(async(req,res)=>{
   // DB foreign keys keep historical order item names/prices while setting product_id to NULL.
   const {error}=await supabase.from('products').delete().eq('id',product.id);
   if(error)throw error;
-  await removeOwnedMedia(urls);
-  await logAdminAction(req.admin.id,'delete_product_permanently','products',product.id,{media_count:urls.length});
-  res.json({success:true,data:{deleted:true}});
+  const uploadedMediaRemoved=await removeOwnedMedia(urls);
+  await logAdminAction(req.admin.id,'delete_product_permanently','products',product.id,{media_count:urls.length,uploaded_media_removed:uploadedMediaRemoved});
+  res.json({success:true,data:{deleted:true,uploadedMediaRemoved}});
 });
 exports.uploadImages=asyncHandler(async(req,res)=>{
   if(!hasSupabase)return res.status(503).json({success:false,error:'Image storage unavailable'});
