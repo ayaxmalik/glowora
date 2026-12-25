@@ -26,8 +26,8 @@
           <span class="pill">${p.sku}</span>
           <h1 style="font-family:'Playfair Display',serif;font-size:2rem;margin:8px 0">${p.name}</h1>
           <div class="price-row" style="margin:14px 0">
-            <span class="price" style="font-size:1.5rem">${Currency.format(price)}</span>
-            ${old ? `<span class="old-price">${Currency.format(old)}</span>` : ''}
+            <span class="price" style="font-size:1.5rem">${Currency.format(price, p.currency || Currency.getCurrency())}</span>
+            ${old ? `<span class="old-price">${Currency.format(old, p.currency || Currency.getCurrency())}</span>` : ''}
             ${p.discount ? `<span class="discount-badge" style="position:static">-${p.discount}%</span>` : ''}
           </div>
           <p class="muted" style="margin-bottom:14px">${p.desc}</p>
