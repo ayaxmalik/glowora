@@ -49,7 +49,29 @@
     const showImage=next=>{imageIndex=(next+imageList.length)%imageList.length;mainImage.src=imageList[imageIndex];imageCount.textContent=(imageIndex+1)+' / '+imageList.length;thumbs.querySelectorAll('button').forEach((b,i)=>b.style.outline=i===imageIndex?'2px solid #9b6b83':'none');};
     imageList.forEach((src,i)=>{const b=document.createElement('button');b.type='button';b.style.cssText='border:0;padding:0;background:none;border-radius:8px;overflow:hidden;cursor:pointer';b.innerHTML='<img src="'+src+'" alt="Product image '+(i+1)+'" style="width:64px;height:64px;object-fit:cover;display:block">';b.onclick=()=>showImage(i);thumbs.appendChild(b);});
     const videosWrap=document.getElementById('productVideos');
-    videoList.forEach((src,i)=>{const block=document.createElement('div');block.className='product-video-item';const title=document.createElement('h3');title.textContent=videoList.length>1?'Product Video '+(i+1):'Product Video';const video=document.createElement('video');video.src=src;video.controls=true;video.playsInline=true;video.preload='metadata';videosWrap.append(title,video);});
+    videoList.forEach((src,i)=>{
+  const block=document.createElement('div');block.className='product-video-item';
+  const title=document.createElement('h3');title.textContent=videoList.length>1?'Product Video '+(i+1):'Product Video';block.appendChild(title);
+  let embedUrl='';
+  try{
+    const u=new URL(src),host=u.hostname.replace(/^www\\./,'');
+    if(host==='youtu.be'){embedUrl='https://www.youtube-nocookie.com/embed/'+u.pathname.split('/').filter(Boolean)[0];}
+    else if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
+      const parts=u.pathname.split('/').filter(Boolean),id=u.searchParams.get('v')||((parts[0]==='embed'||parts[0]==='shorts')?parts[1]:null);
+      if(id)embedUrl='https://www.youtube-nocookie.com/embed/'+id;
+    }else if(host==='vimeo.com'||host==='player.vimeo.com'){
+      const id=u.pathname.split('/').filter(Boolean).pop();if(id&&/^[0-9]+$/.test(id))embedUrl='https://player.vimeo.com/video/'+id;
+    }
+  }catch(_){}
+  if(embedUrl){
+    const frame=document.createElement('iframe');frame.src=embedUrl;frame.title=title.textContent;
+    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen=true;frame.loading='lazy';block.appendChild(frame);
+  }else{
+    const video=document.createElement('video');video.src=src;video.controls=true;video.playsInline=true;video.preload='metadata';block.appendChild(video);
+  }
+  videosWrap.appendChild(block);
+});
     videosWrap.hidden=!videoList.length;
     document.getElementById('productPrev').onclick=()=>showImage(imageIndex-1);
     document.getElementById('productNext').onclick=()=>showImage(imageIndex+1);
