@@ -46,14 +46,17 @@
     fetch('/api/settings/bank').then(r=>r.json()).then(j=>{ const b=j.data||{}; const box=document.getElementById('bankInfo'); const details=b.bank_details||b; const fields=[['Bank Name',details.bank_name],['Account Holder',details.account_holder],['Account Number',details.account_number],['IBAN',details.iban]]; box.innerHTML=fields.filter(x=>x[1]).map(x=>`<p>${x[0]}: <b>${String(x[1]).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b></p>`).join('') || '<p class="muted">Bank transfer details are not configured. Please choose Cash on Delivery.</p>'; }).catch(()=>{});
     const co = document.getElementById('coCountry');
     MARKETS.forEach(m => { const o = document.createElement('option'); o.value = m.code; o.textContent = m.name; co.appendChild(o); });
-    co.value = Currency.getMarket();
+    const itemCurrencies = [...new Set(items.map(it => it.product.currency || 'PKR'))];
+    if (itemCurrencies.length > 1) { alert('Your cart has products priced in different currencies. Please keep products from one country in the cart at a time.'); location.href = 'cart.html'; return; }
+    const currencyMarket = ({ PKR:'PK', SAR:'SA', USD:'AE' })[itemCurrencies[0]] || 'PK';
+    co.value = currencyMarket;
 
     const items = Cart.getItems();
     if (!items.length) { alert('Your cart is empty.'); location.href = 'cart.html'; }
     document.getElementById('orderItems').innerHTML = items.map(it =>
-      `<div class="summary-row"><span>${it.product.name} ×${it.qty}</span><span>${Currency.format(Currency.priceFor(it.product) * it.qty)}</span></div>`
+      `<div class="summary-row"><span>${it.product.name} ×${it.qty}</span><span>${Currency.format(Currency.priceFor(it.product) * it.qty, it.product.currency || Currency.getCurrency())}</span></div>`
     ).join('');
-    document.getElementById('tot').textContent = Currency.format(Cart.subtotal());
+    document.getElementById('tot').textContent = Currency.format(Cart.subtotal(), itemCurrencies[0]);
 
     document.querySelectorAll('.pay-card').forEach(card => {
       card.addEventListener('click', () => {
@@ -66,6 +69,7 @@
 
     document.getElementById('checkoutForm').addEventListener('submit', async e => {
       e.preventDefault();
+      if (co.value !== currencyMarket) { alert('Please select the delivery country that matches the products currency in your cart.'); return; }
       const fd = new FormData(e.target);
       const method = fd.get('payment');
       const submit = e.target.querySelector('[type="submit"]'); submit.disabled = true; submit.textContent = 'Placing order…';
@@ -80,7 +84,7 @@
         const payload = {
           customer: { full_name: fd.get('fullName'), phone: fd.get('phone'), country: fd.get('country'), city: fd.get('city'), address: fd.get('address'), notes: fd.get('notes') },
           items: items.map(i => ({ product_id: i.product.id, quantity: i.qty })),
-          market: Currency.getMarket(), payment_method: method, payment_proof_path: proofPath
+          market: co.value, payment_method: method, payment_proof_path: proofPath
         };
         const response = await fetch('/api/orders', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
         const result = await response.json(); if (!response.ok || !result.success) { const detail = Array.isArray(result.details) ? result.details.map(x => `${x.field || 'field'}: ${x.message}`).join('\\n') : ''; throw new Error([result.error || 'Could not place order', detail].filter(Boolean).join('\\n')); }
