@@ -131,6 +131,7 @@ function productCard(p) {
         <button class="product-image-arrow product-image-next" type="button" aria-label="Next image">›</button>
         <span class="product-image-count">1 / ${imageList.length}</span>
       ` : ''}
+      ${(p.videos?.length || p.video_url) ? '<span class="media-video-badge">▶ Video</span>' : ''}
       ${p.discount ? `<span class="discount-badge">-${p.discount}%</span>` : ''}
       <button class="wish-btn ${wished ? 'active' : ''}" data-wish="${p.id}">♥</button>
     </div>
