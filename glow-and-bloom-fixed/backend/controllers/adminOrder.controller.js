@@ -35,7 +35,7 @@ exports.remove = asyncHandler(async(req,res)=>{
   const {error}=await supabase.from('orders').delete().eq('id',order.id);
   if(error)throw error;
   let proofFilesRemoved=true;
-  const paths=(proofs||[]).map(x=>x.receipt_url).filter(x=>typeof x==='string'&&x&&!/^https?:\\/\\//i.test(x));
+  const paths=(proofs||[]).map(x=>x.receipt_url).filter(x=>typeof x==='string'&&x&&!x.startsWith('http://')&&!x.startsWith('https://'));
   if(paths.length){const bucket=process.env.SUPABASE_PAYMENT_BUCKET||'payment-proofs';const removed=await supabase.storage.from(bucket).remove([...new Set(paths)]);if(removed.error){proofFilesRemoved=false;console.warn('[admin] payment proof cleanup failed',removed.error.message);}}
   await logAdminAction(req.admin.id,'delete_shipped_order','orders',order.id,{proof_files_removed:proofFilesRemoved});
   res.json({success:true,data:{deleted:true,proofFilesRemoved}});
