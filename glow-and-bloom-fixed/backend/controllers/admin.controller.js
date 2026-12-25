@@ -56,9 +56,56 @@ exports.updateBankSettings = asyncHandler(async (req, res) => {
 });
 
 /* ---------- Markets ---------- */
-exports.listMarkets = asyncHandler(async (_req,res)=>res.json({success:true,data:store.MARKETS}));
-exports.createMarket = asyncHandler(async (_req,res)=>res.status(501).json({success:false,error:'Markets are configured in the application; this database does not contain a markets table.'}));
-exports.updateMarket = asyncHandler(async (_req,res)=>res.status(501).json({success:false,error:'Markets are configured in the application; this database does not contain a markets table.'}));
+const marketFallback = () => store.MARKETS.map((m, i) => ({ ...m, currency_code:m.currency, shipping_charge:m.shipping||0, is_default:!!m.is_default || i===0 }));
+const readMarkets = async () => {
+  if (!hasSupabase) return marketFallback();
+  const { data, error } = await supabase.from('store_settings').select('market_config').eq('id',1).maybeSingle();
+  if (error) throw error;
+  const rows = Array.isArray(data?.market_config) && data.market_config.length ? data.market_config : marketFallback();
+  return rows.map(m => ({...m, currency_code:m.currency_code||m.currency, shipping_charge:Number(m.shipping_charge??m.shipping??0), currency:m.currency_code||m.currency, shipping:Number(m.shipping_charge??m.shipping??0), is_default:!!m.is_default}));
+};
+const saveMarkets = async (rows) => {
+  if (!hasSupabase) { store.MARKETS.splice(0, store.MARKETS.length, ...rows); return; }
+  const { error } = await supabase.from('store_settings').upsert({id:1, market_config:rows, updated_at:new Date().toISOString()});
+  if (error) throw error;
+};
+const cleanMarket = (body, code) => {
+  const currency = String(body.currency_code||body.currency||'').trim().toUpperCase();
+  const name = String(body.name||'').trim();
+  const symbol = String(body.symbol||currency).trim();
+  const shipping = Number(body.shipping_charge??body.shipping??0);
+  if (!/^[A-Z]{2,3}$/.test(code)) throw Object.assign(new Error('Market code 2-3 English letters ka hona chahiye.'),{status:400});
+  if (!name) throw Object.assign(new Error('Market name required hai.'),{status:400});
+  if (!/^[A-Z]{3}$/.test(currency)) throw Object.assign(new Error('Currency code 3 letters ka hona chahiye, jaise PKR, SAR, AED.'),{status:400});
+  if (!Number.isFinite(shipping)||shipping<0) throw Object.assign(new Error('Shipping charge zero ya us se zyada hona chahiye.'),{status:400});
+  return {code,name,currency,currency_code:currency,symbol,shipping,shipping_charge:shipping,active:body.active!==false,is_default:!!body.is_default};
+};
+exports.listMarkets = asyncHandler(async (_req,res)=>res.json({success:true,data:await readMarkets()}));
+exports.createMarket = asyncHandler(async (req,res)=>{
+  const code=String(req.body?.code||'').trim().toUpperCase();
+  const rows=await readMarkets();
+  if(rows.some(m=>m.code===code)) return res.status(409).json({success:false,error:'Ye market code pehle se mojood hai.'});
+  const market=cleanMarket(req.body||{},code);
+  if(market.is_default) rows.forEach(m=>m.is_default=false);
+  if(!rows.length) market.is_default=true;
+  rows.push(market); await saveMarkets(rows);
+  await logAdminAction(req.admin.id,'create_market','markets',code,{currency:market.currency});
+  res.status(201).json({success:true,data:market});
+});
+exports.updateMarket = asyncHandler(async (req,res)=>{
+  const code=String(req.params.code||'').trim().toUpperCase();
+  const rows=await readMarkets();
+  const index=rows.findIndex(m=>m.code===code);
+  if(index<0) return res.status(404).json({success:false,error:'Market nahi mila.'});
+  const nextCode=String(req.body?.code||code).trim().toUpperCase();
+  if(nextCode!==code && rows.some(m=>m.code===nextCode)) return res.status(409).json({success:false,error:'Ye market code pehle se mojood hai.'});
+  const market=cleanMarket({...rows[index],...req.body},nextCode);
+  if(market.is_default) rows.forEach(m=>m.is_default=false);
+  else if(rows[index].is_default) market.is_default=true;
+  rows[index]=market; await saveMarkets(rows);
+  await logAdminAction(req.admin.id,'update_market','markets',code,{currency:market.currency});
+  res.json({success:true,data:market});
+});
 
 /* ---------- Notifications ---------- */
 exports.listNotifications = asyncHandler(async (_req, res) => {
