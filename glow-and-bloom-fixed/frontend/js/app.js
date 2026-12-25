@@ -1,3 +1,5 @@
+let activeShopFilter = 'all';
+let activeShopCategory = 'all';
 document.addEventListener('DOMContentLoaded', async () => {
   await (window.CatalogReady || Promise.resolve());
   Currency.init();
@@ -21,18 +23,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Render home sections
   if (document.getElementById('categoryGrid')) renderCategories();
-  if (document.getElementById('featuredGrid')) renderProducts('featuredGrid', PRODUCTS.filter(p => p.featured));
-  if (document.getElementById('newGrid')) renderProducts('newGrid', PRODUCTS.filter(p => p.isNew));
-  if (document.getElementById('bestGrid')) renderProducts('bestGrid', PRODUCTS.filter(p => p.bestSeller));
+  setupShopFilters();
+  if (document.getElementById('allProductsGrid')) renderShopProducts();
 
   // Re-render on market change
   document.addEventListener('marketchange', async () => {
     await window.loadCatalogForMarket(Currency.getMarket());
-    if (document.getElementById('featuredGrid')) {
-      renderProducts('featuredGrid', PRODUCTS.filter(p => p.featured));
-      renderProducts('newGrid', PRODUCTS.filter(p => p.isNew));
-      renderProducts('bestGrid', PRODUCTS.filter(p => p.bestSeller));
-    }
+    renderCategories();
+    renderShopProducts();
   });
 
   // Newsletter
@@ -65,15 +63,46 @@ function initHero() {
 
 function renderCategories() {
   const grid = document.getElementById('categoryGrid');
+  if (!grid) return;
   grid.innerHTML = '';
+  const all = document.createElement('button');
+  all.type = 'button'; all.className = 'category-chip' + (activeShopCategory === 'all' ? ' active' : '');
+  all.textContent = 'All Categories';
+  all.onclick = () => { activeShopCategory = 'all'; renderCategories(); renderShopProducts(); };
+  grid.appendChild(all);
   CATEGORIES.forEach(c => {
-    const count = PRODUCTS.filter(p => p.category === c.id).length;
-    const el = document.createElement('a');
-    el.href = `pages/products.html?category=${c.id}`;
-    el.className = 'category-card';
-    el.innerHTML = `<div class="cat-icon">${c.icon}</div><h4>${c.name}</h4><small>${count} items</small>`;
-    grid.appendChild(el);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'category-chip' + (activeShopCategory === c.id ? ' active' : '');
+    b.textContent = c.name;
+    b.onclick = () => { activeShopCategory = c.id; renderCategories(); renderShopProducts(); };
+    grid.appendChild(b);
   });
+}
+
+function setupShopFilters() {
+  const filters = document.getElementById('productFilters');
+  if (!filters || filters.dataset.bound) return;
+  filters.dataset.bound = '1';
+  filters.addEventListener('click', event => {
+    const button = event.target.closest('[data-shop-filter]');
+    if (!button) return;
+    activeShopFilter = button.dataset.shopFilter || 'all';
+    filters.querySelectorAll('[data-shop-filter]').forEach(item => item.classList.toggle('active', item === button));
+    renderShopProducts();
+  });
+}
+
+function renderShopProducts() {
+  let list = PRODUCTS.slice();
+  if (activeShopFilter === 'featured') list = list.filter(p => p.featured);
+  if (activeShopFilter === 'new') list = list.filter(p => p.isNew || p.is_new);
+  if (activeShopFilter === 'best') list = list.filter(p => p.bestSeller || p.best_seller);
+  if (activeShopCategory !== 'all') list = list.filter(p => p.category === activeShopCategory);
+  const grid = document.getElementById('allProductsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (!list.length) { grid.innerHTML = '<p class="muted empty-products">No products found in this selection.</p>'; return; }
+  list.forEach(p => grid.appendChild(productCard(p)));
 }
 
 function renderProducts(containerId, list) {
