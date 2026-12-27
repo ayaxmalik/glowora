@@ -10,8 +10,32 @@
     (async () => { await (window.CatalogReady || Promise.resolve());
     Currency.init(); Cart.updateBadges();
     const id = new URLSearchParams(location.search).get('id');
-    const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
-    if (!p) { document.getElementById('productWrap').innerHTML = '<p class="muted">This product is not available in the selected market.</p>'; return; }
+    let p = id ? PRODUCTS.find(x => x.id === id) : null;
+    // Fetch the exact product by ID; the market catalogue may not include every currency.
+    if (id && !p) {
+      try {
+        const response = await fetch(`${window.GB_API_BASE}/products/${encodeURIComponent(id)}?market=${encodeURIComponent(Currency.getMarket() || 'PK')}`, { cache: 'no-store' });
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success && result.data) {
+            const item = result.data;
+            p = { ...item, category: item.category_slug || item.category_id || '', desc: item.description || item.short_description || '', short: item.short_description || '', isNew: !!item.is_new, bestSeller: !!item.best_seller, images: Array.isArray(item.images) && item.images.length ? item.images : [], videos: Array.isArray(item.videos) ? item.videos : (item.video_url ? [item.video_url] : []) };
+          }
+        }
+      } catch (error) { console.warn('Could not load requested product.', error); }
+    }
+    if (!p) {
+      document.title = 'Product unavailable — Glow & Bloom';
+      const missing = document.createElement('p');
+      missing.className = 'muted';
+      missing.textContent = 'This product is currently unavailable. Please browse our products.';
+      const link = document.createElement('a');
+      link.href = '/pages/products.html';
+      link.textContent = ' Browse all products';
+      missing.appendChild(link);
+      document.getElementById('productWrap').replaceChildren(missing);
+      return;
+    }
     const imageList = (Array.isArray(p.images) ? p.images : []).filter(Boolean);
     const videoList = (Array.isArray(p.videos) ? p.videos : (p.video_url ? [p.video_url] : [])).filter(Boolean);
     if (!imageList.length) imageList.push('https://via.placeholder.com/600x600?text=Glow+%26+Bloom');
