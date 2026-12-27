@@ -44,10 +44,10 @@ app.get('/sitemap.xml', async (_req, res) => {
       .filter(product => product && product.id)
       .map(product => '/pages/product.html?id=' + encodeURIComponent(product.id));
     const urls = [...staticUrls, ...productUrls];
-    const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
-      urls.map(url => '  <url><loc>https://glowandbloom.online' + url + '</loc></url>').join('\\n') +
-      '\\n</urlset>';
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(url => '  <url><loc>https://glowandbloom.online' + url + '</loc></url>').join('\n') +
+      '\n</urlset>';
     res.type('application/xml').set('Cache-Control', 'public, max-age=300').send(xml);
   } catch (error) {
     logger.error('Could not generate sitemap:', error);
