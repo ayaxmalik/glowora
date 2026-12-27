@@ -92,6 +92,23 @@ app.get('/pages/product.html', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+// Provide crawlable product links and metadata in the initial all-products HTML.
+app.get('/pages/products.html', async (_req, res, next) => {
+  try {
+    const products = await productService.list({ market: 'ALL' });
+    const file = await fs.readFile(path.resolve(__dirname, '../frontend/pages/products.html'), 'utf8');
+    const links = products.map(product => {
+      const href = '/pages/product.html?id=' + encodeURIComponent(product.id);
+      return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(product.name) + '</a></li>';
+    }).join('');
+    const crawlable = '<nav class="seo-product-index" aria-label="All published products"><h2>Browse all published products</h2><ul>' + links + '</ul></nav>';
+    const meta = '<meta name="description" content="Browse the published product collection at Glow &amp; Bloom. Explore product details, availability and prices."><link rel="canonical" href="https://glowandbloom.online/pages/products.html">';
+    const html = file.replace('</head>', meta + '</head>')
+      .replace('<div class="product-grid" id="productGrid" style="padding-bottom:60px"></div>', '<div class="product-grid" id="productGrid" style="padding-bottom:60px"></div>' + crawlable);
+    res.status(200).type('html').set('Cache-Control','public, max-age=120').send(html);
+  } catch (error) { next(error); }
+});
+
 // Serve storefront and admin UI from the same origin in production.
 app.use('/admin', express.static(path.resolve(__dirname, '../admin')));
 app.use(express.static(path.resolve(__dirname, '../frontend')));
