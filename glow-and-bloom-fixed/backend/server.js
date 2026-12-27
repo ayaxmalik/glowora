@@ -74,7 +74,11 @@ app.get('/pages/product.html', async (req, res, next) => {
     }
     const file = await fs.readFile(path.resolve(__dirname, '../frontend/pages/product.html'), 'utf8');
     const title = product.name + ' — Glow & Bloom';
-    const description = String(product.short_description || product.description || ('Shop ' + product.name + ' at Glow & Bloom.')).replace(/\\s+/g, ' ').slice(0, 300);
+    const rawDescription = String(product.short_description || product.description || ('Shop ' + product.name + ' at Glow & Bloom.'));
+    const description = rawDescription.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    const metaDescription = description.length > 160
+      ? description.slice(0, 157).replace(/\s+\S*$/, '') + '…'
+      : description;
     const image = Array.isArray(product.images) && product.images[0] ? product.images[0] : '';
     const canonical = 'https://glowandbloom.online/pages/product.html?id=' + encodeURIComponent(product.id);
     const seoHead = '<meta name="description" content="' + escapeHtml(description) + '">' +
