@@ -1,6 +1,7 @@
 const express = require('express');
 const morgan = require('morgan');
 const path = require('path');
+const fs = require('fs/promises');
 const env = require('./config/env');
 const security = require('./middleware/security');
 const { globalLimiter } = require('./middleware/rateLimit');
@@ -53,6 +54,42 @@ app.get('/sitemap.xml', async (_req, res) => {
     logger.error('Could not generate sitemap:', error);
     res.status(503).type('text/plain').send('Sitemap temporarily unavailable');
   }
+});
+
+// Server-render product details so search crawlers receive meaningful HTML without JavaScript.
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+app.get('/pages/product.html', async (req, res, next) => {
+  try {
+    const id = String(req.query.id || '').trim();
+    if (!id) return res.status(404).type('text/plain').send('Product not found');
+    const product = await productService.getById(id, 'ALL');
+    if (!product || product.active === false) {
+      return res.status(404).type('text/html').send('<!doctype html><html><head><meta name="robots" content="noindex"><title>Product unavailable — Glow &amp; Bloom</title></head><body><main><h1>Product unavailable</h1><p>This product could not be found.</p><a href="/pages/products.html">Browse products</a></main></body></html>');
+    }
+    const file = await fs.readFile(path.resolve(__dirname, '../frontend/pages/product.html'), 'utf8');
+    const title = product.name + ' — Glow & Bloom';
+    const description = String(product.short_description || product.description || ('Shop ' + product.name + ' at Glow & Bloom.')).replace(/\\s+/g, ' ').slice(0, 300);
+    const image = Array.isArray(product.images) && product.images[0] ? product.images[0] : '';
+    const canonical = 'https://glowandbloom.online/pages/product.html?id=' + encodeURIComponent(product.id);
+    const seoHead = '<meta name="description" content="' + escapeHtml(description) + '">' +
+      '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
+      '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
+      '<meta property="og:description" content="' + escapeHtml(description) + '">' +
+      (image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : '');
+    const visibleContent = '<article class="server-product-content"><h1>' + escapeHtml(product.name) + '</h1>' +
+      (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" style="max-width:100%;height:auto">' : '') +
+      '<p>' + escapeHtml(description) + '</p><p><strong>Price:</strong> ' + escapeHtml(product.currency || 'PKR') + ' ' + escapeHtml(product.price) + '</p>' +
+      '<p><a href="/pages/products.html">Browse all products</a></p></article>';
+    const jsonLd = {'@context':'https://schema.org/','@type':'Product',name:product.name,description,image:image?[image]:undefined,sku:product.sku||undefined,offers:{'@type':'Offer',price:String(product.price),priceCurrency:product.currency||'PKR',availability:Number(product.stock)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:canonical}};
+    const jsonScript = '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, '\\\\u003c') + '</script>';
+    const html = file.replace('<title>Product — Glow &amp; Bloom</title>', '<title>' + escapeHtml(title) + '</title>')
+      .replace('<title>Product — Glow & Bloom</title>', '<title>' + escapeHtml(title) + '</title>')
+      .replace('</head>', seoHead + jsonScript + '</head>')
+      .replace('<div class="container" id="productWrap" style="padding:40px 0 60px"></div>', '<div class="container" id="productWrap" style="padding:40px 0 60px">' + visibleContent + '</div>');
+    res.status(200).type('html').set('Cache-Control','public, max-age=120').send(html);
+  } catch (error) { next(error); }
 });
 
 // Serve storefront and admin UI from the same origin in production.
