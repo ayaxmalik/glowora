@@ -77,9 +77,12 @@ app.get('/pages/product.html', async (req, res, next) => {
     const title = product.name + ' — Glow & Bloom';
     const rawDescription = String(product.short_description || product.description || ('Shop ' + product.name + ' at Glow & Bloom.'));
     const description = rawDescription.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
-    const metaDescription = description.length > 160
-      ? description.slice(0, 157).replace(/\s+\S*$/, '') + '…'
-      : description;
+    const metaSource = description.length >= 70
+      ? description
+      : 'Explore ' + product.name + ' at Glow & Bloom. View product images, price, availability and delivery details for your selected market.';
+    const metaDescription = metaSource.length > 160
+      ? metaSource.slice(0, 157).replace(/\s+\S*$/, '') + '…'
+      : metaSource;
     const image = Array.isArray(product.images) && product.images[0] ? product.images[0] : '';
     const canonical = 'https://glowandbloom.online/pages/product.html?id=' + encodeURIComponent(product.id);
     const seoHead = '<meta name="description" content="' + escapeHtml(metaDescription) + '">' +
@@ -91,7 +94,7 @@ app.get('/pages/product.html', async (req, res, next) => {
       (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" style="max-width:100%;height:auto">' : '') +
       '<p>' + escapeHtml(description) + '</p><p><strong>Price:</strong> ' + escapeHtml(product.currency || 'PKR') + ' ' + escapeHtml(product.price) + '</p>' +
       '<p><a href="/pages/products.html">Browse all products</a></p></article>';
-    const jsonLd = {'@context':'https://schema.org/','@type':'Product',name:product.name,description,image:image?[image]:undefined,sku:product.sku||undefined,offers:{'@type':'Offer',price:String(product.price),priceCurrency:product.currency||'PKR',availability:Number(product.stock)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:canonical}};
+    const jsonLd = {'@context':'https://schema.org/','@type':'Product',name:product.name,description:metaSource,image:image?[image]:undefined,sku:product.sku||undefined,offers:{'@type':'Offer',price:String(product.price),priceCurrency:product.currency||'PKR',availability:Number(product.stock)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:canonical}};
     const jsonScript = '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, '\\\\u003c') + '</script>';
     const html = file.replace('<title>Product — Glow &amp; Bloom</title>', '<title>' + escapeHtml(title) + '</title>')
       .replace('<title>Product — Glow & Bloom</title>', '<title>' + escapeHtml(title) + '</title>')
