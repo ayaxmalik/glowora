@@ -25,6 +25,8 @@
       } catch (error) { console.warn('Could not load requested product.', error); }
     }
     if (!p) {
+      // Preserve server-rendered product content if the client-side catalogue is unavailable.
+      if (document.querySelector('#productWrap h1')) return;
       document.title = 'Product unavailable — Glow & Bloom';
       const missing = document.createElement('p');
       missing.className = 'muted';
