@@ -88,7 +88,7 @@ app.get('/pages/product.html', async (req, res, next) => {
     const seoHead = '<meta name="description" content="' + escapeHtml(metaDescription) + '">' +
       '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
       '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
-      '<meta property="og:description" content="' + escapeHtml(description) + '">' +
+      '<meta property="og:description" content="' + escapeHtml(metaDescription) + '">' +
       (image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : '');
     const visibleContent = '<article class="server-product-content"><h1>' + escapeHtml(product.name) + '</h1>' +
       (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" style="max-width:100%;height:auto">' : '') +
