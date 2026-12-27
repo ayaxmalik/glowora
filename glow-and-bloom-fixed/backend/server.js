@@ -6,6 +6,7 @@ const security = require('./middleware/security');
 const { globalLimiter } = require('./middleware/rateLimit');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const routes = require('./routes');
+const productService = require('./services/product.service');
 const logger = require('./utils/logger');
 
 const app = express();
@@ -22,6 +23,38 @@ app.use(globalLimiter);
 
 // Static uploads (Phase 2 local; Phase 3 uses Supabase signed URLs)
 app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR)));
+// Build a live sitemap so every published product can be discovered by search engines.
+// Keep this before express.static so this route takes precedence over the static fallback file.
+app.get('/sitemap.xml', async (_req, res) => {
+  try {
+    const products = await productService.list({ market: 'ALL' });
+    const staticUrls = [
+      '/',
+      '/pages/products.html',
+      '/pages/categories.html',
+      '/pages/beauty-journal.html',
+      '/pages/advertise.html',
+      '/pages/affiliate-disclosure.html',
+      '/pages/about.html',
+      '/pages/contact.html',
+      '/pages/privacy-policy.html',
+      '/pages/delivery-policy.html',
+    ];
+    const productUrls = products
+      .filter(product => product && product.id)
+      .map(product => '/pages/product.html?id=' + encodeURIComponent(product.id));
+    const urls = [...staticUrls, ...productUrls];
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
+      urls.map(url => '  <url><loc>https://glowandbloom.online' + url + '</loc></url>').join('\\n') +
+      '\\n</urlset>';
+    res.type('application/xml').set('Cache-Control', 'public, max-age=300').send(xml);
+  } catch (error) {
+    logger.error('Could not generate sitemap:', error);
+    res.status(503).type('text/plain').send('Sitemap temporarily unavailable');
+  }
+});
+
 // Serve storefront and admin UI from the same origin in production.
 app.use('/admin', express.static(path.resolve(__dirname, '../admin')));
 app.use(express.static(path.resolve(__dirname, '../frontend')));
