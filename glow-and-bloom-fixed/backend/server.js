@@ -8,6 +8,7 @@ const { globalLimiter } = require('./middleware/rateLimit');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const routes = require('./routes');
 const productService = require('./services/product.service');
+const categoryService = require('./services/category.service');
 const logger = require('./utils/logger');
 
 const app = express();
@@ -113,6 +114,25 @@ app.get('/pages/products.html', async (_req, res, next) => {
     const meta = '<meta name="description" content="Browse the published product collection at Glow &amp; Bloom. Explore product details, availability and prices."><link rel="canonical" href="https://glowandbloom.online/pages/products.html">';
     const html = file.replace('</head>', meta + '</head>')
       .replace('<div class="product-grid" id="productGrid" style="padding-bottom:60px"></div>', '<div class="product-grid" id="productGrid" style="padding-bottom:60px"></div>' + crawlable);
+    res.status(200).type('html').set('Cache-Control','public, max-age=120').send(html);
+  } catch (error) { next(error); }
+});
+
+// Render category links in the initial HTML so search engines can discover each collection.
+app.get('/pages/categories.html', async (_req, res, next) => {
+  try {
+    const categories = await categoryService.list();
+    const file = await fs.readFile(path.resolve(__dirname, '../frontend/pages/categories.html'), 'utf8');
+    const links = categories.map(category => {
+      const href = '/pages/products.html?category=' + encodeURIComponent(category.slug || category.id);
+      const count = Number(category.product_count || 0);
+      return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(category.name) + '</a>' +
+        (count ? ' <span>(' + count + ' products)</span>' : '') + '</li>';
+    }).join('');
+    const crawlable = '<nav class="seo-category-index" aria-label="All product categories"><h2>Browse all product categories</h2><ul>' + links + '</ul></nav>';
+    const meta = '<meta name="description" content="Browse Glow & Bloom categories and explore beauty, personal care, wellness and lifestyle products."><link rel="canonical" href="https://glowandbloom.online/pages/categories.html">';
+    const html = file.replace('</head>', meta + '</head>')
+      .replace('<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>', '<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>' + crawlable);
     res.status(200).type('html').set('Cache-Control','public, max-age=120').send(html);
   } catch (error) { next(error); }
 });
