@@ -81,7 +81,7 @@ app.get('/pages/product.html', async (req, res, next) => {
       : description;
     const image = Array.isArray(product.images) && product.images[0] ? product.images[0] : '';
     const canonical = 'https://glowandbloom.online/pages/product.html?id=' + encodeURIComponent(product.id);
-    const seoHead = '<meta name="description" content="' + escapeHtml(description) + '">' +
+    const seoHead = '<meta name="description" content="' + escapeHtml(metaDescription) + '">' +
       '<link rel="canonical" href="' + escapeHtml(canonical) + '">' +
       '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
       '<meta property="og:description" content="' + escapeHtml(description) + '">' +
