@@ -47,13 +47,24 @@ app.get('/sitemap.xml', async (_req, res) => {
       .map(product => ({
         url: '/pages/product.html?id=' + encodeURIComponent(product.id),
         lastmod: product.updated_at ? new Date(product.updated_at).toISOString().slice(0, 10) : null,
+        product,
       }));
     const entries = [...staticUrls.map(url => ({url, lastmod: null})), ...productUrls];
-    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      entries.map(entry => '  <url><loc>https://glowandbloom.online' + entry.url + '</loc>' +
-        (entry.lastmod ? '<lastmod>' + entry.lastmod + '</lastmod>' : '') + '</url>').join('\n') +
-      '\n</urlset>';
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\\n' +
+      entries.map(entry => {
+        const product = entry.product;
+        const videoUrl = product && (product.video_url || (Array.isArray(product.videos) ? product.videos[0] : null));
+        const thumbnail = product && Array.isArray(product.images) ? product.images[0] : null;
+        const isDirectVideo = typeof videoUrl === 'string' && /^https?:\\/\\/.+\\.(mp4|webm|mov)(?:[?#].*)?$/i.test(videoUrl);
+        const description = product ? String(product.short_description || product.description || ('Watch the product video for ' + product.name + ' at Glow & Bloom.')).replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 2048) : '';
+        const videoEntry = isDirectVideo && thumbnail
+          ? '<video:video><video:thumbnail_loc>' + escapeHtml(thumbnail) + '</video:thumbnail_loc><video:title>' + escapeHtml(product.name) + '</video:title><video:description>' + escapeHtml(description || ('Product video for ' + product.name)) + '</video:description><video:content_loc>' + escapeHtml(videoUrl) + '</video:content_loc></video:video>'
+          : '';
+        return '  <url><loc>https://glowandbloom.online' + entry.url + '</loc>' +
+          (entry.lastmod ? '<lastmod>' + entry.lastmod + '</lastmod>' : '') + videoEntry + '</url>';
+      }).join('\\n') +
+      '\\n</urlset>';
     res.type('application/xml').set('Cache-Control', 'public, max-age=300').send(xml);
   } catch (error) {
     logger.error('Could not generate sitemap:', error);
@@ -90,9 +101,14 @@ app.get('/pages/product.html', async (req, res, next) => {
       '<meta property="og:type" content="product"><meta property="og:title" content="' + escapeHtml(title) + '">' +
       '<meta property="og:description" content="' + escapeHtml(metaDescription) + '">' +
       (image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : '');
+    const videoUrl = product.video_url || (Array.isArray(product.videos) ? product.videos[0] : null);
+    const isDirectVideo = typeof videoUrl === 'string' && /^https?:\\/\\/.+\\.(mp4|webm|mov)(?:[?#].*)?$/i.test(videoUrl);
+    const videoMarkup = isDirectVideo
+      ? '<video controls playsinline preload="metadata" style="display:block;width:100%;max-width:760px;height:auto;margin:20px 0"><source src="' + escapeHtml(videoUrl) + '" type="' + (/\\.webm(?:[?#]|$)/i.test(videoUrl) ? 'video/webm' : 'video/mp4') + '">Your browser does not support the video tag.</video>'
+      : '';
     const visibleContent = '<article class="server-product-content"><h1>' + escapeHtml(product.name) + '</h1>' +
       (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" style="max-width:100%;height:auto">' : '') +
-      '<p>' + escapeHtml(description) + '</p><p><strong>Price:</strong> ' + escapeHtml(product.currency || 'PKR') + ' ' + escapeHtml(product.price) + '</p>' +
+      videoMarkup + '<p>' + escapeHtml(description) + '</p><p><strong>Price:</strong> ' + escapeHtml(product.currency || 'PKR') + ' ' + escapeHtml(product.price) + '</p>' +
       '<p><a href="/pages/products.html">Browse all products</a></p></article>';
     const jsonLd = {'@context':'https://schema.org/','@type':'Product',name:product.name,description:metaSource,image:image?[image]:undefined,sku:product.sku||undefined,offers:{'@type':'Offer',price:String(product.price),priceCurrency:product.currency||'PKR',availability:Number(product.stock)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',url:canonical}};
     const jsonScript = '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, '\\\\u003c') + '</script>';
