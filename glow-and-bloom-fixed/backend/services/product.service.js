@@ -13,7 +13,7 @@ function mapRow(row) {
   const currency=row.currency||'PKR';
   const marketCode=CURRENCY_MARKETS[currency]||'PK';
   return {
-    id:row.id, sku:row.sku||'', name:row.name, slug:row.slug,
+    id:row.id, sku:row.sku||'', name:row.name, slug:row.slug, updated_at:row.updated_at||row.created_at||null,
     short_description:row.short_description||row.description||'',
     description:row.description||'', category_id:row.category_id,
     category_slug:row.categories?.slug||null, stock:Number(row.stock||0),
