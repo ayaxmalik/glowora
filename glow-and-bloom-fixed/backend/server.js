@@ -130,9 +130,7 @@ app.get('/pages/categories.html', async (_req, res, next) => {
         (count ? ' <span>(' + count + ' products)</span>' : '') + '</li>';
     }).join('');
     const crawlable = '<nav class="seo-category-index" aria-label="All product categories"><h2>Browse all product categories</h2><ul>' + links + '</ul></nav>';
-    const meta = '<meta name="description" content="Browse Glow & Bloom categories and explore beauty, personal care, wellness and lifestyle products."><link rel="canonical" href="https://glowandbloom.online/pages/categories.html">';
-    const html = file.replace('</head>', meta + '</head>')
-      .replace('<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>', '<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>' + crawlable);
+    const html = file.replace('<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>', '<div class="category-grid" id="categoryGrid" style="grid-template-columns:repeat(3,1fr);margin-top:24px"></div>' + crawlable);
     res.status(200).type('html').set('Cache-Control','public, max-age=120').send(html);
   } catch (error) { next(error); }
 });
