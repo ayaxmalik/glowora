@@ -43,12 +43,16 @@ app.get('/sitemap.xml', async (_req, res) => {
     ];
     const productUrls = products
       .filter(product => product && product.id)
-      .map(product => '/pages/product.html?id=' + encodeURIComponent(product.id));
-    const urls = [...staticUrls, ...productUrls];
-    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      urls.map(url => '  <url><loc>https://glowandbloom.online' + url + '</loc></url>').join('\n') +
-      '\n</urlset>';
+      .map(product => ({
+        url: '/pages/product.html?id=' + encodeURIComponent(product.id),
+        lastmod: product.updated_at ? new Date(product.updated_at).toISOString().slice(0, 10) : null,
+      }));
+    const entries = [...staticUrls.map(url => ({url, lastmod: null})), ...productUrls];
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
+      entries.map(entry => '  <url><loc>https://glowandbloom.online' + entry.url + '</loc>' +
+        (entry.lastmod ? '<lastmod>' + entry.lastmod + '</lastmod>' : '') + '</url>').join('\\n') +
+      '\\n</urlset>';
     res.type('application/xml').set('Cache-Control', 'public, max-age=300').send(xml);
   } catch (error) {
     logger.error('Could not generate sitemap:', error);
