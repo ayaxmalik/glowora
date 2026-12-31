@@ -3,12 +3,6 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const backendUrl = String(process.env.BACKEND_URL || '').trim().replace(/\/+$/, '');
-
-if (!backendUrl || !/^https:\/\//i.test(backendUrl)) {
-  console.error('BACKEND_URL must be set to the HTTPS URL of the Render backend.');
-  process.exit(1);
-}
 
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
@@ -21,7 +15,8 @@ let adminDashboardHtml = fs.readFileSync(adminDashboard, 'utf8');
 adminDashboardHtml = adminDashboardHtml.replace(/\.\.\/frontend\/index\.html/g, '../index.html');
 fs.writeFileSync(adminDashboard, adminDashboardHtml);
 
-const runtimeConfig = `// Generated during the Netlify build. Do not add secrets here.\nwindow.__API_BASE_URL__ = ${JSON.stringify(backendUrl)};\n`;
+// API is same-origin and handled by /.netlify/functions/api.
+const runtimeConfig = '// Generated during the Netlify build. Do not add secrets here.\nwindow.__API_BASE_URL__ = "";\n';
 fs.writeFileSync(path.join(output, 'js', 'runtime-config.js'), runtimeConfig);
 fs.writeFileSync(path.join(output, 'admin', 'js', 'runtime-config.js'), runtimeConfig);
 
@@ -34,9 +29,11 @@ function injectConfig(directory, scriptPath) {
     }
     if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
     let html = fs.readFileSync(filePath, 'utf8');
-    const target = scriptPath === 'js/api.js' ? /(<script\s+src=["']js\/api\.js["']\s*>)/i : /(<script\s+src=["']js\/auth\.js["']\s*>)/i;
+    const target = scriptPath === 'js/api.js'
+      ? /(<script\s+src=["']js\/api\.js["']\s*>)/i
+      : /(<script\s+src=["']js\/auth\.js["']\s*>)/i;
     if (target.test(html) && !html.includes('js/runtime-config.js')) {
-      html = html.replace(target, `<script src="js/runtime-config.js"></script>\n    $1`);
+      html = html.replace(target, '<script src="js/runtime-config.js"></script>\n    $1');
       fs.writeFileSync(filePath, html);
     }
   }
@@ -45,4 +42,4 @@ function injectConfig(directory, scriptPath) {
 injectConfig(output, 'js/api.js');
 injectConfig(path.join(output, 'admin'), 'js/auth.js');
 
-console.log(`Netlify site built in ${path.relative(root, output)}; API: ${backendUrl}`);
+console.log('Netlify storefront/admin build completed; API is served by Netlify Functions.');
