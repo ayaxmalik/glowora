@@ -9,7 +9,7 @@ function errorHandler(err, req, res, next) {
   if (err && err.name === 'MulterError') {
     const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'File too large (maximum 5 MB)'
+      ? 'File too large (maximum 4 MB)'
       : 'Invalid file upload';
     return res.status(status).json({ error: message });
   }
